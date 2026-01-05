@@ -1,0 +1,7 @@
+<Solution>
+  <Folder Name="/Behavioral/" />
+  <Folder Name="/Creational/">
+    <Project Path="Singelton/Singelton.csproj" />
+  </Folder>
+  <Folder Name="/Structural/" />
+</Solution>
