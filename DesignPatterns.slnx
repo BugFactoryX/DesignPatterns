@@ -1,7 +1,9 @@
 <Solution>
   <Folder Name="/Behavioral/" />
   <Folder Name="/Creational/">
-    <Project Path="Singelton/Singelton.csproj" />
+    <Project Path="Creational/Singelton/Singelton.csproj" />
   </Folder>
-  <Folder Name="/Structural/" />
+  <Folder Name="/Structural/">
+    <Project Path="Composite/Composite.csproj" Id="3655d928-2bae-4dfe-bfde-18e85c971ece" />
+  </Folder>
 </Solution>
