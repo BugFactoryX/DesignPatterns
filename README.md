@@ -3,7 +3,7 @@
 </h1>
 
 <p align="center">
-  Run all 23 classic <strong>Gang of Four design patterns</strong> in a .NET console app.
+  Run 33 design patterns in a .NET console app. Explore all 23 classic <strong>Gang of Four patterns</strong> and 10 modern examples.
   If you know basic C#, start with Builder to see how a pattern solves a problem in working code.
 </p>
 
@@ -25,28 +25,28 @@
 
 Choose a pattern, run its example, and open the lesson when you want to follow the calls through the C# source.
 
-![Main menu with the three categories, complete catalog, comparison guide, and Run All Examples](docs/assets/console/main-menu.png)
+![Main menu with six categories grouped under Classic Design Patterns and Modern Design Patterns](docs/assets/console/main-menu.png)
 
 <details>
 <summary>See the other console views</summary>
 
-**Browse and choose.** The category menu shows the examples and their scenarios. The pattern menu adds the difficulty, learning goal, and actions.
+**Browse and choose.** The Resilience menu lists two examples and their scenarios. Open Circuit Breaker to see its difficulty, learning goal, and actions.
 
-![Behavioral category with Chain of Responsibility, Observer, Strategy, and other examples](docs/assets/console/category-menu.png)
+![Resilience category with Retry and Circuit Breaker](docs/assets/console/category-menu.png)
 
-![Strategy pattern menu showing Run Example and View Documentation](docs/assets/console/pattern-menu.png)
+![Circuit Breaker menu showing its difficulty, Run Example, and View Documentation](docs/assets/console/pattern-menu.png)
 
-**Run and read.** Strategy calculates the fees for three simulated payment methods. The console prints the guides with highlighted headings. The GitHub guides include clickable links and rendered diagrams.
+**Run and read.** Circuit Breaker uses a controlled clock to show failed quotes, a blocked call, and a recovery probe. The console prints the guides with highlighted headings. The GitHub guides include clickable links and rendered diagrams.
 
-![Strategy console output showing card, PayPal, and bank transfer receipts](docs/assets/console/example-execution.png)
+![Circuit Breaker console output showing failure, blocking, and recovery](docs/assets/console/example-execution.png)
 
-![Strategy Markdown lesson printed in the console](docs/assets/console/documentation-view.png)
+![Circuit Breaker Markdown lesson printed in the console](docs/assets/console/documentation-view.png)
 
 ![Pattern comparison guide printed in the console](docs/assets/console/pattern-comparison.png)
 
 **Check the whole catalog.** The summary counts successes and failures by category and names failed examples.
 
-![Interactive run-all result with 5 creational, 7 structural, and 11 behavioral passes](docs/assets/console/run-all-summary.png)
+![Interactive run-all result with 33 passes across six categories](docs/assets/console/run-all-summary.png)
 
 </details>
 
@@ -72,7 +72,9 @@ The [setup guide](docs/GETTING_STARTED.md) lists the CLI commands, exit codes, a
 
 Each lesson includes the problem, a direct solution, the C# implementation, a Mermaid diagram, and an exercise. The [full index](docs/PATTERN_INDEX.md) includes difficulty and runner links.
 
-### Creational patterns
+### Classic patterns
+
+#### Creational patterns
 
 Choose how objects are made.
 
@@ -84,7 +86,7 @@ Choose how objects are made.
 | [Prototype](src/DesignPatterns.Console/Patterns/Creational/Prototype/README.md) | Clone a document and edit each copy independently |
 | [Singleton](src/DesignPatterns.Console/Patterns/Creational/Singleton/README.md) | Share one immutable configuration instance |
 
-### Structural patterns
+#### Structural patterns
 
 Fit existing objects together.
 
@@ -98,7 +100,7 @@ Fit existing objects together.
 | [Flyweight](src/DesignPatterns.Console/Patterns/Structural/Flyweight/README.md) | Share tree type data across many positions |
 | [Proxy](src/DesignPatterns.Console/Patterns/Structural/Proxy/README.md) | Load an image when it is first displayed |
 
-### Behavioral patterns
+#### Behavioral patterns
 
 Decide how objects share work.
 
@@ -116,6 +118,35 @@ Decide how objects share work.
 | [Template Method](src/DesignPatterns.Console/Patterns/Behavioral/TemplateMethod/README.md) | Share a document workflow across text formats |
 | [Visitor](src/DesignPatterns.Console/Patterns/Behavioral/Visitor/README.md) | Apply price and fulfillment calculations to cart items |
 
+### Modern patterns
+
+Each example is a deterministic simulation using local data.
+
+#### Application & Data
+
+| Pattern | Example |
+| --- | --- |
+| [Simple Factory](src/DesignPatterns.Console/Patterns/Application/SimpleFactory/README.md) | Choose a receipt formatter |
+| [Result](src/DesignPatterns.Console/Patterns/Application/Result/README.md) | Explain why an order was accepted or rejected |
+| [Repository](src/DesignPatterns.Console/Patterns/Application/Repository/README.md) | Mark an order ready through a storage contract |
+| [Unit of Work](src/DesignPatterns.Console/Patterns/Application/UnitOfWork/README.md) | Commit orders and stock changes together |
+| [Specification](src/DesignPatterns.Console/Patterns/Application/Specification/README.md) | Combine eligibility rules for shipments |
+| [CQRS](src/DesignPatterns.Console/Patterns/Application/CQRS/README.md) | Record a shipment and read a simpler tracking view |
+| [Cache-Aside](src/DesignPatterns.Console/Patterns/Application/CacheAside/README.md) | Cache product prices and invalidate them on updates |
+
+#### Resilience
+
+| Pattern | Example |
+| --- | --- |
+| [Retry](src/DesignPatterns.Console/Patterns/Resilience/Retry/README.md) | Recover a transiently failing stock lookup |
+| [Circuit Breaker](src/DesignPatterns.Console/Patterns/Resilience/CircuitBreaker/README.md) | Pause failing quotes and run a recovery probe |
+
+#### Integration
+
+| Pattern | Example |
+| --- | --- |
+| [Publisher-Subscriber](src/DesignPatterns.Console/Patterns/Integration/PublisherSubscriber/README.md) | Send shipment and inventory messages by topic |
+
 ## Learning path
 
 1. **Start with one change.** Build a computer, wrap an espresso, or change a payment strategy.
@@ -129,7 +160,7 @@ flowchart LR
     Change --> Check["Check the result and tests"]
 ```
 
-The [learning guide](docs/LEARNING_GUIDE.md#suggested-lesson-order) gives the full order and explains the C# concepts along the way.
+The [learning guide](docs/LEARNING_GUIDE.md#suggested-lesson-order) gives the full classic lesson order. Continue with the [modern lessons](docs/LEARNING_GUIDE.md#modern-lesson-order) for application boundaries, failure handling, and messaging.
 
 ## Project structure
 
@@ -171,12 +202,12 @@ See the [fixtures](tests/DesignPatterns.Tests/README.md) and [verification comma
 
 - [Getting started](docs/GETTING_STARTED.md) for terminal setup, CLI flags, and publishing.
 - [Learning guide](docs/LEARNING_GUIDE.md) for C# concepts and the order of lessons.
-- [Pattern index](docs/PATTERN_INDEX.md) for all 23 lessons and their testable runners.
+- [Pattern index](docs/PATTERN_INDEX.md) for all 33 runnable examples and their lessons.
 - [Pattern comparisons](docs/PATTERN_COMPARISON.md) for designs that look alike or solve related problems.
 
 ## Roadmap
 
-The app currently runs 23 GoF examples. The [roadmap](docs/ROADMAP.md) proposes 15 additional application, resilience, and integration examples in two batches.
+The app runs 33 examples. The [roadmap](docs/ROADMAP.md) tracks five planned lessons that will bring the catalog to 38.
 
 ## Contributing
 

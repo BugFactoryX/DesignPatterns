@@ -113,12 +113,14 @@ public sealed class ConsoleApplicationTests
         Assert.Contains("Example failed: [demo failure]", output.ToString());
     }
 
-    [Fact]
-    public void RunAllContinuesAfterAFailureAndSummarizesActualResults()
+    [Theory]
+    [InlineData(PatternCategory.Structural, "Structural")]
+    [InlineData(PatternCategory.Resilience, "Resilience")]
+    public void RunAllContinuesAfterAFailureAndSummarizesActualResults(PatternCategory category, string label)
     {
         using var output = new StringWriter();
-        var broken = new DemoExample("Broken", PatternCategory.Structural, fail: true);
-        var working = new DemoExample("Working", PatternCategory.Structural);
+        var broken = new DemoExample("Broken", category, fail: true);
+        var working = new DemoExample("Working", category);
         var app = CreateApplication(output, broken, working);
 
         var exitCode = app.Run(["--run-all"]);
@@ -126,7 +128,7 @@ public sealed class ConsoleApplicationTests
         Assert.Equal(1, exitCode);
         Assert.Equal(1, broken.Runs);
         Assert.Equal(1, working.Runs);
-        Assert.Matches(@"Structural[^\d\r\n]+2[^\d\r\n]+1[^\d\r\n]+1", output.ToString());
+        AssertSummaryRow(output.ToString(), label, 2, 1, 1);
         Assert.Contains("Total: 2  Passed: 1  Failed: 1", output.ToString());
         Assert.Contains("Failed examples: Broken", output.ToString());
         Assert.Contains("Example failed: [demo failure]", output.ToString());

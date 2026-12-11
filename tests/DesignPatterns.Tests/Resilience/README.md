@@ -1,0 +1,8 @@
+# Resilience tests
+
+These fixtures control the operation and clock so timing does not depend on the machine. Read the assertion on the next attempt or state after each arrange and act.
+
+- [RetryTests.cs](RetryTests.cs) verifies bounded retry and the exact schedule for transient failures. Permanent errors and cancellation propagate on the first attempt.
+- [CircuitBreakerTests.cs](CircuitBreakerTests.cs) verifies the failure threshold, cooldown, one recovery probe, and success or failure after the probe.
+
+[Test project](../README.md) · [Resilience lessons](../../../src/DesignPatterns.Console/Patterns/Resilience/README.md)

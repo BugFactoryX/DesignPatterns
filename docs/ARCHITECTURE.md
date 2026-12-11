@@ -4,7 +4,7 @@ The solution contains one executable and one test project. The project reference
 
 ## Project layout
 
-The executable owns startup, presentation, and examples. The test project references the executable and mirrors its three pattern categories. Use the repository home to find the guides for each area. [Project structure](../README.md#project-structure)
+The executable owns startup, presentation, and examples. The test project references the executable and mirrors its six pattern categories. The original GoF examples stay in Creational, Structural, and Behavioral. The modern examples live in Application, Resilience, and Integration alongside their local domain types. [Project structure](../README.md#project-structure)
 
 ## Startup and execution
 
@@ -32,7 +32,7 @@ flowchart TD
 
 1. The entry point creates the registry, supplies the default Spectre.Console instance to the application, and returns the application's exit code. [Program.cs](../src/DesignPatterns.Console/Program.cs)
 2. With no arguments, the application opens the menu if the terminal is interactive and supports ANSI. If either capability is unavailable, the application prints a diagnostic and returns exit code `2`. When arguments are present, it dispatches the requested CLI operation. [ConsoleApplication](../src/DesignPatterns.Console/Presentation/ConsoleApplication.cs)
-3. [MainMenu](../src/DesignPatterns.Console/Presentation/MainMenu.cs) and [PatternMenu](../src/DesignPatterns.Console/Presentation/PatternMenu.cs) use typed choices and loops for navigation. The options carry the selected pattern or action and report a failed run in the next prompt. Each level can return to its parent or to the main menu.
+3. [MainMenu](../src/DesignPatterns.Console/Presentation/MainMenu.cs) groups the registered categories under **Classic Design Patterns** and **Modern Design Patterns** and calculates the counts from the registry. [PatternMenu](../src/DesignPatterns.Console/Presentation/PatternMenu.cs) uses typed choices to run examples, show packaged guides, and return to the parent or main menu.
 4. The renderer writes the scenario and outcome to the supplied console and passes the runner a line writer for that same console. It reports execution failures, includes every outcome in the run-all summary, and resolves documentation paths from the application's output directory. [PatternRenderer](../src/DesignPatterns.Console/Presentation/PatternRenderer.cs)
 
 ## Registry and dependencies
@@ -41,7 +41,7 @@ The registry constructs one runner per pattern explicitly. Its read-only list is
 
 Each runner provides scenario metadata, assembles new objects for the demonstration, and writes plain-text lines through the supplied `Action<string>` delegate. The entry point and presentation code own the Spectre.Console dependency. Domain types use ordinary C# and can be tested independently. [IPatternExample](../src/DesignPatterns.Console/Common/IPatternExample.cs)
 
-The [project file](../src/DesignPatterns.Console/DesignPatterns.Console.csproj) copies guides into both build and publish output. Pattern folders use the PascalCase form of the display name. For example, Chain of Responsibility uses `ChainOfResponsibility`. The renderer forms the folder name with invariant title casing and removes spaces. It uses the category and the application output directory to find the guide. It reads the shared comparisons from `Docs/PATTERN_COMPARISON.md`.
+The [project file](../src/DesignPatterns.Console/DesignPatterns.Console.csproj) copies guides into both build and publish output. The renderer forms the folder name with invariant title casing and removes spaces and hyphens. Chain of Responsibility uses `ChainOfResponsibility`, Cache-Aside uses `CacheAside`, and CQRS retains its uppercase name. It uses the category and the application output directory to find the guide, and reads the shared comparisons from `Docs/PATTERN_COMPARISON.md`.
 
 The pattern menu reads the difficulty from the packaged lesson when it is available. The renderer prints the complete Markdown text with emphasized headings. Use GitHub to render diagrams and follow links. The tests compare the documented output with the runner's actual output.
 

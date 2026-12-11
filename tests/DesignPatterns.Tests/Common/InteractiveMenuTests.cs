@@ -3,11 +3,13 @@ namespace DesignPatterns.Tests.Common;
 public sealed class InteractiveMenuTests
 {
     private const int BehavioralCategory = 2;
-    private const int AllPatterns = 3;
-    private const int ComparePatterns = 4;
-    private const int RunAllExamples = 5;
-    private const int About = 6;
-    private const int Exit = 7;
+    private const int AllPatterns = 6;
+    private const int SingleCategoryAllPatterns = 1;
+    private const int CompareOffset = 1;
+    private const int RunAllOffset = 2;
+    private const int AboutOffset = 3;
+    private const int ExitOffset = 4;
+    private const int Exit = AllPatterns + ExitOffset;
 
     private const int FirstPattern = 0;
     private const int RunExample = 0;
@@ -16,28 +18,35 @@ public sealed class InteractiveMenuTests
     private const int BackToMainFromPattern = 3;
 
     [Theory]
-    [InlineData("Strategy", "Beginner")]
-    [InlineData("Chain of Responsibility", "Intermediate")]
-    public void CategoryMenuDisplaysTheLiteralGuideAndReturnsThroughBothMenuLevels(string patternName, string difficulty)
+    [InlineData(PatternCategory.Behavioral, "Behavioral", "Strategy", "Beginner")]
+    [InlineData(PatternCategory.Behavioral, "Behavioral", "Chain of Responsibility", "Intermediate")]
+    [InlineData(PatternCategory.Application, "Application & Data", "Cache-Aside", "Intermediate")]
+    [InlineData(PatternCategory.Application, "Application & Data", "CQRS", "Intermediate")]
+    [InlineData(PatternCategory.Resilience, "Resilience", "Circuit Breaker", "Intermediate")]
+    [InlineData(PatternCategory.Integration, "Integration", "Publisher-Subscriber", "Intermediate")]
+    public void CategoryMenuDisplaysTheLiteralGuideAndReturnsThroughBothMenuLevels(PatternCategory category, string label,
+        string patternName, string difficulty)
     {
         using var output = new StringWriter();
         var registry = new PatternRegistry();
-        var behavioral = registry.GetByCategory(PatternCategory.Behavioral);
-        var patternIndex = Enumerable.Range(0, behavioral.Count).First(index => behavioral[index].Name == patternName);
-        var backToMainFromList = behavioral.Count;
+        var patterns = registry.GetByCategory(category);
+        var patternIndex = Enumerable.Range(0, patterns.Count).First(index => patterns[index].Name == patternName);
+        var backToMainFromList = patterns.Count;
         var console = CreateConsole(output,
-            BehavioralCategory, patternIndex, ViewDocumentation, BackToList, backToMainFromList, Exit);
+            (int)category, patternIndex, ViewDocumentation, BackToList, backToMainFromList, Exit);
 
         var exitCode = new ConsoleApplication(registry, console).Run([]);
 
         var screen = output.ToString();
         Assert.Equal(0, exitCode);
-        Assert.Contains("Behavioral Patterns (11)", screen);
+        Assert.Contains("Classic Design Patterns", screen);
+        Assert.Contains("Modern Design Patterns", screen);
+        Assert.Contains($"{label} Patterns ({patterns.Count})", screen);
         Assert.Contains($"Difficulty: {difficulty}", screen);
         Assert.Contains("Scroll up to read the guide.", screen);
         Assert.Contains($"# {patternName}", screen);
         Assert.Contains("## Without the Pattern", screen);
-        Assert.Contains("[Behavioral](../README.md)", screen);
+        Assert.Contains($"[{label}](../README.md)", screen);
         Assert.Contains("Back to Category", screen);
         Assert.Contains("Back to Main Menu", screen);
     }
@@ -69,8 +78,9 @@ public sealed class InteractiveMenuTests
         var example = new CountingExample();
         var registry = new PatternRegistry([example]);
         var console = CreateConsole(output,
-            AllPatterns, FirstPattern, RunExample, RunExample, BackToList, FirstPattern,
-            BackToMainFromPattern, ComparePatterns, RunAllExamples, About, Exit);
+            SingleCategoryAllPatterns, FirstPattern, RunExample, RunExample, BackToList, FirstPattern,
+            BackToMainFromPattern, SingleCategoryAllPatterns + CompareOffset, SingleCategoryAllPatterns + RunAllOffset,
+            SingleCategoryAllPatterns + AboutOffset, SingleCategoryAllPatterns + ExitOffset);
 
         var exitCode = new ConsoleApplication(registry, console).Run([]);
 
@@ -78,6 +88,7 @@ public sealed class InteractiveMenuTests
         Assert.Equal(0, exitCode);
         Assert.Equal(3, example.ExecutionCount);
         Assert.Contains("All Design Patterns (1)", screen);
+        Assert.DoesNotContain("Modern Design Patterns", screen);
         Assert.Contains("## Factory Method vs. Abstract Factory", screen);
         Assert.Contains("Execution Summary", screen);
         Assert.Contains("https://github.com/BugFactoryX/DesignPatterns", screen);
@@ -90,7 +101,8 @@ public sealed class InteractiveMenuTests
         var example = new CountingExample(fail: true);
         var registry = new PatternRegistry([example]);
         var console = CreateConsole(output,
-            AllPatterns, FirstPattern, RunExample, BackToMainFromPattern, RunAllExamples, Exit);
+            SingleCategoryAllPatterns, FirstPattern, RunExample, BackToMainFromPattern,
+            SingleCategoryAllPatterns + RunAllOffset, SingleCategoryAllPatterns + ExitOffset);
 
         var exitCode = new ConsoleApplication(registry, console).Run([]);
 

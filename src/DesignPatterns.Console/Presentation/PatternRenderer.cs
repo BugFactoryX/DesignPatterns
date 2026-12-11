@@ -18,10 +18,14 @@ public sealed class PatternRenderer(IAnsiConsole console)
             PatternCategory.Creational => "green",
             PatternCategory.Structural => "cyan",
             PatternCategory.Behavioral => "magenta",
+            PatternCategory.Application => "yellow",
+            PatternCategory.Resilience => "red",
+            PatternCategory.Integration => "blue",
             _ => "white"
         };
 
-        return $"[{color}]{category}[/]";
+        var name = category == PatternCategory.Application ? "Application & Data" : category.ToString();
+        return $"[{color}]{name}[/]";
     }
 
     public void List(IEnumerable<IPatternExample> examples)
@@ -133,6 +137,9 @@ public sealed class PatternRenderer(IAnsiConsole console)
             PatternCategory.Creational => "Choose how objects are made.",
             PatternCategory.Structural => "Fit existing objects together.",
             PatternCategory.Behavioral => "Decide how objects work together.",
+            PatternCategory.Application => "Organize application logic and data.",
+            PatternCategory.Resilience => "Handle failures and recover.",
+            PatternCategory.Integration => "Connect independent parts through messages.",
             _ => string.Empty
         };
     }
@@ -142,15 +149,16 @@ public sealed class PatternRenderer(IAnsiConsole console)
         console.Write(new Rule($"[bold cyan]{Markup.Escape(title)}[/]").LeftJustified());
     }
 
-    internal string MenuLabel(string label, string description)
+    internal string MenuLabel(string label, string description, int indentation = 0)
     {
-        var width = Markup.Remove(label).Length + MenuSeparator.Length + description.Length + MenuPrefixWidth;
+        var width = Markup.Remove(label).Length + MenuSeparator.Length + description.Length + MenuPrefixWidth + indentation;
         return width < console.Profile.Width ? $"{label}[grey]{MenuSeparator}{Markup.Escape(description)}[/]" : label;
     }
 
     private static string PatternGuidePath(IPatternExample example)
     {
-        var folder = CultureInfo.InvariantCulture.TextInfo.ToTitleCase(example.Name).Replace(" ", string.Empty);
+        var folder = CultureInfo.InvariantCulture.TextInfo.ToTitleCase(example.Name)
+            .Replace(" ", string.Empty).Replace("-", string.Empty);
         return Path.Combine(AppContext.BaseDirectory, PatternDirectory, example.Category.ToString(), folder, PatternGuide);
     }
 

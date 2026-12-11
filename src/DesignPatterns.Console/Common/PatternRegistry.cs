@@ -27,7 +27,17 @@ public sealed class PatternRegistry
             new StateExample(),
             new StrategyExample(),
             new TemplateMethodExample(),
-            new VisitorExample()
+            new VisitorExample(),
+            new SimpleFactoryExample(),
+            new ResultExample(),
+            new RepositoryExample(),
+            new UnitOfWorkExample(),
+            new SpecificationExample(),
+            new CQRSExample(),
+            new CacheAsideExample(),
+            new RetryExample(),
+            new CircuitBreakerExample(),
+            new PublisherSubscriberExample()
         ])
     {
     }
