@@ -4,7 +4,7 @@ public sealed class StrategyExample : IPatternExample
 {
     public string Name => "Strategy";
 
-    public string Description => "Selects interchangeable payment algorithms behind a common contract.";
+    public string Description => "Switches how payment fees are calculated while keeping checkout the same.";
 
     public PatternCategory Category => PatternCategory.Behavioral;
 

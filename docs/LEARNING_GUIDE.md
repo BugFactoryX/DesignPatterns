@@ -2,7 +2,7 @@
 
 Start here if you can read a little C# and have never used a design pattern. A pattern is a way to organize responsibilities when the same design problem shows up in different programs.
 
-Follow the [learning path](../README.md#learning-path) in order. For each lesson, predict the console output, run the example, and trace the calls from the runner into the source files. Then try the exercise and read the linked tests to see what the design promises.
+Follow the [learning path](../README.md#learning-path) in order. The pattern menu shows what the example teaches and the scenario it uses. Predict the output, run the example, and trace the calls from the runner into the source files. Then try the exercise and read the linked tests to see what behavior they check.
 
 > [!TIP]
 > Run [Builder](../src/DesignPatterns.Console/Patterns/Creational/Builder/README.md) first. You can learn each C# concept when it appears in a lesson.

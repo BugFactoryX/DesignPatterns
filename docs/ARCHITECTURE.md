@@ -43,7 +43,7 @@ Each runner provides scenario metadata, assembles new objects for the demonstrat
 
 The [project file](../src/DesignPatterns.Console/DesignPatterns.Console.csproj) copies guides into both build and publish output. Pattern folders use the PascalCase form of the display name. For example, Chain of Responsibility uses `ChainOfResponsibility`. The renderer forms the folder name with invariant title casing and removes spaces. It uses the category and the application output directory to find the guide. It reads the shared comparisons from `Docs/PATTERN_COMPARISON.md`.
 
-The menu prints those Markdown files as text. Use a Markdown viewer, such as GitHub, to render their diagrams and navigate their links. The same lesson output can be checked in both places against the runner's output.
+The pattern menu reads the difficulty from the packaged lesson when it is available. The renderer prints the complete Markdown text with emphasized headings. Use GitHub to render diagrams and follow links. The tests compare the documented output with the runner's actual output.
 
 [Directory.Build.props](../Directory.Build.props) owns the target framework, nullable context, and implicit-import setting. Each project declares its imports in its own file. [Console imports](../src/DesignPatterns.Console/GlobalUsings.cs) · [Test imports](../tests/DesignPatterns.Tests/GlobalUsings.cs)
 

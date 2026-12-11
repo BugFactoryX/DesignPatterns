@@ -127,7 +127,9 @@ public sealed class ConsoleApplicationTests
         Assert.Equal(1, broken.Runs);
         Assert.Equal(1, working.Runs);
         Assert.Matches(@"Structural[^\d\r\n]+2[^\d\r\n]+1[^\d\r\n]+1", output.ToString());
-        Assert.Contains("Total: 2", output.ToString());
+        Assert.Contains("Total: 2  Passed: 1  Failed: 1", output.ToString());
+        Assert.Contains("Failed examples: Broken", output.ToString());
+        Assert.Contains("Example failed: [demo failure]", output.ToString());
     }
 
     [Theory]
@@ -155,7 +157,7 @@ public sealed class ConsoleApplicationTests
         AssertSummaryRow(summary, "Creational", 2, 2 - creationalFailures, creationalFailures);
         AssertSummaryRow(summary, "Structural", 0, 0, 0);
         AssertSummaryRow(summary, "Behavioral", 1, 1 - behavioralFailures, behavioralFailures);
-        Assert.Contains("Total: 3", summary);
+        Assert.Contains($"Total: 3  Passed: {3 - failureCount}  Failed: {failureCount}", summary);
     }
 
     [Fact]

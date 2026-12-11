@@ -42,9 +42,9 @@ Start the compiled application in an interactive terminal with ANSI support.
 dotnet run --project src/DesignPatterns.Console -c Release --no-build
 ```
 
-1. Use the arrow keys to select **All Design Patterns** or a category, then press Enter.
-2. Pick a pattern such as **Builder** and choose **Run Example** to see its scenario and result.
-3. Select **View Documentation** to print the lesson as plain text in the terminal. Use terminal scrollback to read the earlier sections.
+1. Use the arrow keys to select **All Design Patterns** or a category, then press Enter. Each category explains the problems it introduces.
+2. Pick a pattern such as **Builder**. Its details show the lesson difficulty, what it shows, and the scenario. Choose **Run Example** to see the actual result.
+3. Select **View Documentation** for the full lesson with emphasized headings. Scroll up to read earlier sections. The GitHub version renders the diagrams and gives you links to follow.
 4. Choose **Back to Category** to browse the previous list or **Back to Main Menu** for **Compare Patterns** and **Run All Examples**. Choose **Exit** to return to the shell.
 
 > [!TIP]
@@ -68,7 +68,7 @@ dotnet run --project src/DesignPatterns.Console -c Release --no-build -- --help
 |---|---|
 | `--list` | Shows pattern names, categories, and descriptions. |
 | `--run <name>` | Runs one selected example and reports its result. |
-| `--run-all` | Attempts the entire catalog and summarizes passes and failures by category. |
+| `--run-all` | Attempts the entire catalog, reports category and overall totals, and names any failed examples. |
 | `--help` | Prints usage and available options. |
 
 Exit code `0` means success. Code `1` means an example failed. Code `2` means invalid arguments or a missing terminal capability for interactive mode.

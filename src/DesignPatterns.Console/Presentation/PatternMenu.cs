@@ -6,15 +6,18 @@ public sealed class PatternMenu(PatternRegistry registry, IAnsiConsole console, 
 
     public void Browse(PatternCategory? category = null)
     {
-        var examples = category.HasValue ? registry.GetByCategory(category.Value) : registry.All;
-        var title = category.HasValue ? $"{PatternRenderer.CategoryLabel(category.Value)} Patterns" : "All Design Patterns";
-        var choices = examples.Select(example => new PatternChoice(Markup.Escape(example.Name), example)).ToList();
+        var examples = category is { } selected ? registry.GetByCategory(selected) : registry.All;
+        var title = category is { } group
+            ? $"{PatternRenderer.CategoryLabel(group)} Patterns\n{PatternRenderer.CategoryDescription(group)}"
+            : "All Design Patterns\nBrowse the complete catalog.";
+        var choices = examples.Select(example =>
+            new PatternChoice(renderer.MenuLabel(Markup.Escape(example.Name), example.Scenario), example)).ToList();
         choices.Add(new PatternChoice(BackToMain, null));
 
         while (true)
         {
             var choice = console.Prompt(new SelectionPrompt<PatternChoice>()
-                .Title(title)
+                .Title($"{title}\nChoose a pattern or go back.")
                 .UseConverter(option => option.Label)
                 .AddChoices(choices));
             if (choice.Example is null || ShowPattern(choice.Example, category.HasValue) == PatternAction.BackToMain)
@@ -26,7 +29,7 @@ public sealed class PatternMenu(PatternRegistry registry, IAnsiConsole console, 
 
     private PatternAction ShowPattern(IPatternExample example, bool inCategory)
     {
-        var title = $"{Markup.Escape(example.Name)} Pattern";
+        var title = $"{Markup.Escape(example.Name)} | Choose an action";
         var backLabel = inCategory ? "Back to Category" : "Back to All Patterns";
         var actions = Enum.GetValues<PatternAction>();
         var lastRunSucceeded = true;
