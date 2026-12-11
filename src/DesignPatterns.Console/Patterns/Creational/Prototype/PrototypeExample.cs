@@ -1,6 +1,6 @@
 namespace DesignPatterns.Console.Patterns.Creational.Prototype;
 
-public sealed class PrototypeExample : IPatternExample
+public sealed class PrototypeExample : ISynchronousPatternExample
 {
     public string Name => "Prototype";
 

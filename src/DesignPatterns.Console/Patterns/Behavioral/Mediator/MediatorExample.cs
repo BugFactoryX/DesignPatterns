@@ -1,6 +1,6 @@
 namespace DesignPatterns.Console.Patterns.Behavioral.Mediator;
 
-public sealed class MediatorExample : IPatternExample
+public sealed class MediatorExample : ISynchronousPatternExample
 {
     public string Name => "Mediator";
 

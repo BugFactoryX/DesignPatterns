@@ -1,6 +1,6 @@
 namespace DesignPatterns.Console.Patterns.Structural.Flyweight;
 
-public sealed class FlyweightExample : IPatternExample
+public sealed class FlyweightExample : ISynchronousPatternExample
 {
     public string Name => "Flyweight";
 

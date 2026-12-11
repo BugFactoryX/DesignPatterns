@@ -1,6 +1,6 @@
 namespace DesignPatterns.Console.Patterns.Behavioral.Strategy;
 
-public sealed class StrategyExample : IPatternExample
+public sealed class StrategyExample : ISynchronousPatternExample
 {
     public string Name => "Strategy";
 

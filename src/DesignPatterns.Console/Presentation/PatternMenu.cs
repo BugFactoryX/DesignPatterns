@@ -4,7 +4,7 @@ public sealed class PatternMenu(PatternRegistry registry, IAnsiConsole console, 
 {
     private const string BackToMain = "Back to Main Menu";
 
-    public void Browse(PatternCategory? category = null)
+    public async Task BrowseAsync(PatternCategory? category, CancellationToken cancellationToken)
     {
         var examples = category is { } selected ? registry.GetByCategory(selected) : registry.All;
         var title = category is { } group
@@ -16,28 +16,29 @@ public sealed class PatternMenu(PatternRegistry registry, IAnsiConsole console, 
 
         while (true)
         {
-            var choice = console.Prompt(new SelectionPrompt<PatternChoice>()
+            var choice = await console.PromptAsync(new SelectionPrompt<PatternChoice>()
                 .Title($"{title}\nChoose a pattern or go back.")
                 .UseConverter(option => option.Label)
-                .AddChoices(choices));
-            if (choice.Example is null || ShowPattern(choice.Example, category.HasValue) == PatternAction.BackToMain)
+                .AddChoices(choices), cancellationToken);
+            if (choice.Example is null ||
+                await ShowPatternAsync(choice.Example, category.HasValue, cancellationToken) == PatternAction.BackToMain)
             {
                 return;
             }
         }
     }
 
-    private PatternAction ShowPattern(IPatternExample example, bool inCategory)
+    private async Task<PatternAction> ShowPatternAsync(IPatternExample example, bool inCategory, CancellationToken cancellationToken)
     {
         var title = $"{Markup.Escape(example.Name)} | Choose an action";
         var backLabel = inCategory ? "Back to Category" : "Back to All Patterns";
         var actions = Enum.GetValues<PatternAction>();
         var lastRunSucceeded = true;
 
-        renderer.ShowDetails(example);
+        await renderer.ShowDetailsAsync(example, cancellationToken);
         while (true)
         {
-            var choice = console.Prompt(new SelectionPrompt<PatternAction>()
+            var choice = await console.PromptAsync(new SelectionPrompt<PatternAction>()
                 .Title(lastRunSucceeded ? title : $"{title} [red](last run failed)[/]")
                 .UseConverter(action => action switch
                 {
@@ -47,15 +48,15 @@ public sealed class PatternMenu(PatternRegistry registry, IAnsiConsole console, 
                     PatternAction.BackToMain => BackToMain,
                     _ => throw new ArgumentOutOfRangeException(nameof(action))
                 })
-                .AddChoices(actions));
+                .AddChoices(actions), cancellationToken);
 
             switch (choice)
             {
                 case PatternAction.Run:
-                    lastRunSucceeded = renderer.Run(example);
+                    lastRunSucceeded = await renderer.RunAsync(example, cancellationToken);
                     break;
                 case PatternAction.ViewDocumentation:
-                    renderer.ShowDocumentation(example);
+                    await renderer.ShowDocumentationAsync(example, cancellationToken);
                     break;
                 default:
                     return choice;

@@ -1,6 +1,6 @@
 # Presentation
 
-These files handle terminal input and output. They turn a CLI argument or a menu choice into a call to a pattern runner.
+These files handle terminal input and output. Both the CLI and the interactive menus await pattern execution through the renderer. The same cancellation token reaches the prompt, guide read, or runner selected by the user.
 
 | File | Follow it to see |
 | --- | --- |

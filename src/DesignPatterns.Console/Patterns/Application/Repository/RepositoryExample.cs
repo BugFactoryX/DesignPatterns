@@ -1,6 +1,6 @@
 namespace DesignPatterns.Console.Patterns.Application.Repository;
 
-public sealed class RepositoryExample : IPatternExample
+public sealed class RepositoryExample : ISynchronousPatternExample
 {
     public string Name => "Repository";
 

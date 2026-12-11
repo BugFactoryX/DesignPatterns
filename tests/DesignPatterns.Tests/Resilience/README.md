@@ -4,5 +4,7 @@ These fixtures control the operation and clock so timing does not depend on the 
 
 - [RetryTests.cs](RetryTests.cs) verifies bounded retry and the exact schedule for transient failures. Permanent errors and cancellation propagate on the first attempt.
 - [CircuitBreakerTests.cs](CircuitBreakerTests.cs) verifies the failure threshold, cooldown, one recovery probe, and success or failure after the probe.
+- [TimeoutTests.cs](TimeoutTests.cs) advances a manual clock and checks on-time responses, expired waits, late task completion, cancellation sources, and timer disposal.
+- [BulkheadTests.cs](BulkheadTests.cs) fills inventory slots with pending tasks, proves billing can still execute, and verifies slot reuse after success, failure, and cancellation.
 
 [Test project](../README.md) · [Resilience lessons](../../../src/DesignPatterns.Console/Patterns/Resilience/README.md)

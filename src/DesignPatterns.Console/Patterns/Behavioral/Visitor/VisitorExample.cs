@@ -1,6 +1,6 @@
 namespace DesignPatterns.Console.Patterns.Behavioral.Visitor;
 
-public sealed class VisitorExample : IPatternExample
+public sealed class VisitorExample : ISynchronousPatternExample
 {
     public string Name => "Visitor";
 

@@ -1,6 +1,6 @@
 # Pattern catalog roadmap
 
-The console runs 33 examples. The 23 classic Gang of Four patterns stay in Creational, Structural, and Behavioral. The first 10 modern patterns live in Application & Data, Resilience, and Integration. Five planned examples will bring the catalog to 38.
+The catalog is complete with 38 runnable patterns. The 23 classic Gang of Four patterns live in Creational, Structural, and Behavioral. The 15 modern lessons live in Application & Data, Resilience, and Integration.
 
 ## Current learning path
 
@@ -11,26 +11,26 @@ Begin with Builder, Decorator, and Strategy. Follow the [classic lesson order](L
 | Category | Runnable lessons |
 | --- | --- |
 | [Application & Data](../src/DesignPatterns.Console/Patterns/Application/README.md) | Simple Factory, Result, Repository, Unit of Work, Specification, CQRS, Cache-Aside |
-| [Resilience](../src/DesignPatterns.Console/Patterns/Resilience/README.md) | Retry, Circuit Breaker |
-| [Integration](../src/DesignPatterns.Console/Patterns/Integration/README.md) | Publisher-Subscriber |
+| [Resilience](../src/DesignPatterns.Console/Patterns/Resilience/README.md) | Retry, Circuit Breaker, Timeout, Bulkhead |
+| [Integration](../src/DesignPatterns.Console/Patterns/Integration/README.md) | Publisher-Subscriber, Transactional Outbox, Transactional Inbox, Saga |
 
-## Planned examples
+## Completed modern expansion
 
-Add time and capacity limits before workflows that must tolerate redelivery or partial completion. Completing this batch would bring the catalog to 38 examples.
+The first batch introduced application and data boundaries, transient failures, and topic-based messaging. The final batch adds time and capacity limits and shows how to handle redelivery or partially completed business operations.
 
 | Order and category | Lesson and simulation | Checks and exercise |
 | --- | --- | --- |
-| 11. Timeout · Resilience | Give a simulated lookup a deadline. Use controlled timing to demonstrate on-time completion, a late result, and cooperative cancellation. | Verify that a late result is ignored and that caller cancellation stays distinguishable from a timeout. Change the deadline and predict the outcome. |
-| 12. Bulkhead · Resilience | Give two kinds of work independent capacity in a small simulated executor. Fill one lane and submit work to the other. | Check that the second lane still makes progress and that releasing a slot frees capacity. Change one lane's limit. |
-| 13. Transactional Outbox · Integration | Stage a state change and an outgoing event together. A separate relay attempts to send pending events and records success. | Check rollback, relay failure, and retry. Simulate an interrupted relay and predict why a consumer might receive the same message again. |
-| 14. Transactional Inbox · Integration | Receive a message with an identifier and record that identifier atomically with the simulated business update. | Check that duplicate delivery has one business effect and that a failed attempt can be tried again. Replay the same message after success. |
-| 15. Saga · Integration | Orchestrate stock reservation and payment with compensating actions. A later failure triggers compensations for completed steps in reverse order. | Check success, compensation order, and a reported compensation failure. Introduce a failure at another step and predict which operation must be compensated. |
+| 11. [Timeout](../src/DesignPatterns.Console/Patterns/Resilience/Timeout/README.md) | Give a simulated shipping quote a deadline and observe a late result. | Move completion just before the deadline and predict the response. |
+| 12. [Bulkhead](../src/DesignPatterns.Console/Patterns/Resilience/Bulkhead/README.md) | Give inventory and billing separate execution limits. | Fill inventory capacity and check that billing still finishes. |
+| 13. [Transactional Outbox](../src/DesignPatterns.Console/Patterns/Integration/TransactionalOutbox/README.md) | Commit an order with its event and publish it through a relay. | Interrupt the relay after publication and follow the repeated ID. |
+| 14. [Transactional Inbox](../src/DesignPatterns.Console/Patterns/Integration/TransactionalInbox/README.md) | Commit the stock change together with the processed ID. | Retry after restocking and replay the successful message. |
+| 15. [Saga](../src/DesignPatterns.Console/Patterns/Integration/Saga/README.md) | Coordinate checkout and compensate completed steps in reverse order. | Reject a different step and predict the final stock and payment state. |
 
 For the integration exercises, show the delivery and failure assumptions next to the scenario. The in-memory examples illustrate transactions, retries, and compensation. Durable storage, restarts, broker acknowledgments, and multi-process delivery guarantees require infrastructure and separate verification.
 
 ## Final structure
 
-Keep the existing console and xUnit projects. This is the target layout under `src/DesignPatterns.Console/Patterns/`. The five planned pattern folders will be added with their runnable examples.
+The existing console and xUnit projects contain the full catalog. Pattern categories and their examples live under `src/DesignPatterns.Console/Patterns/`.
 
 ```text
 Patterns/
@@ -64,7 +64,7 @@ The test project mirrors all six categories. Match namespaces to their feature f
 1. Register each complete example once in [PatternRegistry](../src/DesignPatterns.Console/Common/PatternRegistry.cs). The menu and CLI share the catalog, and the menu derives its counts from the runners.
 2. Keep the [runner contract](../src/DesignPatterns.Console/Common/IPatternExample.cs) and injected console. Keep pattern roles independent of Spectre.Console and write demo results through the supplied line writer.
 3. Keep the existing CLI names, exit codes, and failure isolation. Verify each new guide at the exact folder case used by [the renderer](../src/DesignPatterns.Console/Presentation/PatternRenderer.cs) in build and publish output.
-4. Drive resilience scenarios with scripted outcomes and controllable time. If an example needs asynchronous execution, document who owns the task, deadline, and cancellation token. Review any change to the shared runner contract before implementing it and avoid blocking on tasks. [Async rules](engineering-guidelines.md#async-and-cancellation-management)
+4. Drive resilience scenarios with scripted outcomes and controllable time. Use the existing asynchronous runner contract and document who owns each task, deadline, and cancellation token. [Async rules](engineering-guidelines.md#async-and-cancellation-management)
 
 ## When a lesson is ready
 
@@ -73,6 +73,6 @@ The test project mirrors all six categories. Match namespaces to their feature f
 - The fixture verifies the defining contract and a meaningful failure or boundary. Use controlled inputs so results can be repeated without a database, broker, external service, or real delay.
 - Update the catalog, learning guide, and packaged-guide checks. Verify existing GoF behavior and the new batch with Release tests, the full smoke run, publishing, and Markdown link checks.
 
-The proposed examples draw on [Fowler's Repository](https://martinfowler.com/eaaCatalog/repository.html) and [Unit of Work](https://martinfowler.com/eaaCatalog/unitOfWork.html), [Microsoft's cloud design patterns](https://learn.microsoft.com/en-us/azure/architecture/patterns/), and the [Transactional Outbox pattern](https://microservices.io/patterns/data/transactional-outbox.html).
+The modern lessons draw on established descriptions of the patterns. [Fowler's Repository](https://martinfowler.com/eaaCatalog/repository.html) · [Unit of Work](https://martinfowler.com/eaaCatalog/unitOfWork.html) · [Microsoft's cloud design patterns](https://learn.microsoft.com/en-us/azure/architecture/patterns/) · [Transactional Outbox pattern](https://microservices.io/patterns/data/transactional-outbox.html)
 
 [Project home](../README.md) · [Architecture](ARCHITECTURE.md) · [Learning guide](LEARNING_GUIDE.md)

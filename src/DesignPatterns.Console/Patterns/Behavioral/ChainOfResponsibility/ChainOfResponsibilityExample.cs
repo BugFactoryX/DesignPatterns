@@ -1,6 +1,6 @@
 namespace DesignPatterns.Console.Patterns.Behavioral.ChainOfResponsibility;
 
-public sealed class ChainOfResponsibilityExample : IPatternExample
+public sealed class ChainOfResponsibilityExample : ISynchronousPatternExample
 {
     public string Name => "Chain of Responsibility";
 

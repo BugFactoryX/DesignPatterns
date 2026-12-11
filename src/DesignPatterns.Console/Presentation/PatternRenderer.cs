@@ -39,11 +39,12 @@ public sealed class PatternRenderer(IAnsiConsole console)
         console.Write(table);
     }
 
-    public void ShowDetails(IPatternExample example)
+    public async Task ShowDetailsAsync(IPatternExample example, CancellationToken cancellationToken)
     {
         WriteHeading($"{example.Name} Pattern");
         console.MarkupLine($"Category: {CategoryLabel(example.Category)}");
-        if (ReadMarkdown(PatternGuidePath(example)) is { } guide && ReadDifficulty(guide) is { } difficulty)
+        if (await ReadMarkdownAsync(PatternGuidePath(example), cancellationToken) is { } guide &&
+            ReadDifficulty(guide) is { } difficulty)
         {
             console.WriteLine($"Difficulty: {difficulty}");
         }
@@ -53,15 +54,17 @@ public sealed class PatternRenderer(IAnsiConsole console)
         console.WriteLine();
     }
 
-    public bool Run(IPatternExample example)
+    public async Task<bool> RunAsync(IPatternExample example, CancellationToken cancellationToken)
     {
+        cancellationToken.ThrowIfCancellationRequested();
         WriteHeading($"{example.Name} Pattern");
         try
         {
             console.MarkupLine($"[bold]Scenario: {Markup.Escape(example.Scenario)}[/]");
-            example.Run(console.WriteLine);
+            await example.RunAsync(console.WriteLine, cancellationToken);
         }
-        catch (Exception exception)
+        catch (Exception exception) when (exception is not OperationCanceledException cancellation ||
+            cancellation.CancellationToken != cancellationToken || !cancellationToken.IsCancellationRequested)
         {
             console.MarkupLine($"[red]Example failed:[/] {Markup.Escape(exception.Message)}");
             return false;
@@ -71,7 +74,7 @@ public sealed class PatternRenderer(IAnsiConsole console)
         return true;
     }
 
-    public bool RunAll(IEnumerable<IPatternExample> examples)
+    public async Task<bool> RunAllAsync(IEnumerable<IPatternExample> examples, CancellationToken cancellationToken)
     {
         var results = Enum.GetValues<PatternCategory>().Select(category => new CategoryResult(category)).ToList();
         var failedExamples = new List<string>();
@@ -85,7 +88,7 @@ public sealed class PatternRenderer(IAnsiConsole console)
                 results.Add(result);
             }
 
-            if (Run(example))
+            if (await RunAsync(example, cancellationToken))
             {
                 result.Passed++;
             }
@@ -119,15 +122,15 @@ public sealed class PatternRenderer(IAnsiConsole console)
         return failedExamples.Count == 0;
     }
 
-    public void ShowDocumentation(IPatternExample example)
+    public Task ShowDocumentationAsync(IPatternExample example, CancellationToken cancellationToken)
     {
-        ShowMarkdown(example.Name, PatternGuidePath(example));
+        return ShowMarkdownAsync(example.Name, PatternGuidePath(example), cancellationToken);
     }
 
-    public void ShowComparison()
+    public Task ShowComparisonAsync(CancellationToken cancellationToken)
     {
         var path = Path.Combine(AppContext.BaseDirectory, ComparisonDirectory, ComparisonGuide);
-        ShowMarkdown(ComparisonTitle, path);
+        return ShowMarkdownAsync(ComparisonTitle, path, cancellationToken);
     }
 
     internal static string CategoryDescription(PatternCategory category)
@@ -175,9 +178,9 @@ public sealed class PatternRenderer(IAnsiConsole console)
         return line?.Split("**", 3) is [_, { Length: > 0 } difficulty, _] ? difficulty : null;
     }
 
-    private void ShowMarkdown(string title, string path)
+    private async Task ShowMarkdownAsync(string title, string path, CancellationToken cancellationToken)
     {
-        var markdown = ReadMarkdown(path);
+        var markdown = await ReadMarkdownAsync(path, cancellationToken);
         if (markdown is null)
         {
             console.MarkupLine($"[red]Could not read the documentation for {Markup.Escape(title)}.[/]");
@@ -206,11 +209,11 @@ public sealed class PatternRenderer(IAnsiConsole console)
         console.WriteLine();
     }
 
-    private static string? ReadMarkdown(string path)
+    private static async Task<string?> ReadMarkdownAsync(string path, CancellationToken cancellationToken)
     {
         try
         {
-            return File.ReadAllText(path);
+            return await File.ReadAllTextAsync(path, cancellationToken);
         }
         catch (Exception exception) when (exception is IOException or UnauthorizedAccessException)
         {

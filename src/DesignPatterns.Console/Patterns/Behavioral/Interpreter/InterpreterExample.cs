@@ -1,6 +1,6 @@
 namespace DesignPatterns.Console.Patterns.Behavioral.Interpreter;
 
-public sealed class InterpreterExample : IPatternExample
+public sealed class InterpreterExample : ISynchronousPatternExample
 {
     public string Name => "Interpreter";
 

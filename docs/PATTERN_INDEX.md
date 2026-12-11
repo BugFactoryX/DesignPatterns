@@ -45,9 +45,12 @@ Each guide explains the problem, direct approach, implementation, and consequenc
 | Cache-Aside | Application & Data | Loads missing prices and invalidates cached entries after an update. | 🟡 Intermediate | [Guide](../src/DesignPatterns.Console/Patterns/Application/CacheAside/README.md) | [Runner](../src/DesignPatterns.Console/Patterns/Application/CacheAside/CacheAsideExample.cs) |
 | Retry | Resilience | Repeats a scripted transient failure within an attempt limit. | 🟡 Intermediate | [Guide](../src/DesignPatterns.Console/Patterns/Resilience/Retry/README.md) | [Runner](../src/DesignPatterns.Console/Patterns/Resilience/Retry/RetryExample.cs) |
 | Circuit Breaker | Resilience | Pauses failing calls and tests recovery with one probe. | 🟡 Intermediate | [Guide](../src/DesignPatterns.Console/Patterns/Resilience/CircuitBreaker/README.md) | [Runner](../src/DesignPatterns.Console/Patterns/Resilience/CircuitBreaker/CircuitBreakerExample.cs) |
+| Timeout | Resilience | Bounds the wait for a shipping quote and distinguishes caller cancellation. | 🟡 Intermediate | [Guide](../src/DesignPatterns.Console/Patterns/Resilience/Timeout/README.md) | [Runner](../src/DesignPatterns.Console/Patterns/Resilience/Timeout/TimeoutExample.cs) |
+| Bulkhead | Resilience | Gives inventory and billing separate execution capacity. | 🟡 Intermediate | [Guide](../src/DesignPatterns.Console/Patterns/Resilience/Bulkhead/README.md) | [Runner](../src/DesignPatterns.Console/Patterns/Resilience/Bulkhead/BulkheadExample.cs) |
 | Publisher-Subscriber | Integration | Routes events by topic through an in-memory broker. | 🟡 Intermediate | [Guide](../src/DesignPatterns.Console/Patterns/Integration/PublisherSubscriber/README.md) | [Runner](../src/DesignPatterns.Console/Patterns/Integration/PublisherSubscriber/PublisherSubscriberExample.cs) |
-
-See the [roadmap](ROADMAP.md#planned-examples) for the five planned examples.
+| Transactional Outbox | Integration | Saves an order with a pending event and publishes it later through a relay. | 🔴 Advanced | [Guide](../src/DesignPatterns.Console/Patterns/Integration/TransactionalOutbox/README.md) | [Runner](../src/DesignPatterns.Console/Patterns/Integration/TransactionalOutbox/TransactionalOutboxExample.cs) |
+| Transactional Inbox | Integration | Commits a stock change and the processed message ID together. | 🔴 Advanced | [Guide](../src/DesignPatterns.Console/Patterns/Integration/TransactionalInbox/README.md) | [Runner](../src/DesignPatterns.Console/Patterns/Integration/TransactionalInbox/TransactionalInboxExample.cs) |
+| Saga | Integration | Orchestrates checkout steps and reports the results of reverse-order compensation. | 🔴 Advanced | [Guide](../src/DesignPatterns.Console/Patterns/Integration/Saga/README.md) | [Runner](../src/DesignPatterns.Console/Patterns/Integration/Saga/SagaExample.cs) |
 
 Use the [comparison guide](PATTERN_COMPARISON.md) to choose between patterns with similar responsibilities.
 

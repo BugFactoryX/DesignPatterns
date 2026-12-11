@@ -1,6 +1,6 @@
 namespace DesignPatterns.Console.Patterns.Creational.FactoryMethod;
 
-public sealed class FactoryMethodExample : IPatternExample
+public sealed class FactoryMethodExample : ISynchronousPatternExample
 {
     public string Name => "Factory Method";
 

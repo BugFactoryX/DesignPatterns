@@ -1,7 +1,12 @@
 # Integration patterns
 
-Learn to separate a producer from the consumers of its messages. Start with [Publisher-Subscriber](PublisherSubscriber/README.md), where the [runner](PublisherSubscriber/PublisherSubscriberExample.cs) dispatches a shipment and publishes an inventory update. Trace both topics through the broker to see which subscribers receive each message.
+Learn how independently owned parts exchange events and coordinate orders. Run each lesson independently. The examples use in-memory state and simulated delivery so you can reproduce the failure cases from a local console.
 
-The example delivers messages synchronously in memory. Transactional Outbox, Transactional Inbox, and Saga are planned in the [roadmap](../../../../docs/ROADMAP.md#planned-examples).
+| Lesson | Follow the runner |
+| --- | --- |
+| [Publisher-Subscriber](PublisherSubscriber/README.md) | [Follow shipping and inventory messages through their topics](PublisherSubscriber/PublisherSubscriberExample.cs). |
+| [Transactional Outbox](TransactionalOutbox/README.md) | [Save an order with a pending event and observe a duplicate publication](TransactionalOutbox/TransactionalOutboxExample.cs). |
+| [Transactional Inbox](TransactionalInbox/README.md) | [Retry a fulfillment delivery and recognize the same ID on redelivery](TransactionalInbox/TransactionalInboxExample.cs). |
+| [Saga](Saga/README.md) | [Complete checkout or inspect the state after compensation](Saga/SagaExample.cs). |
 
 [Back to categories](../README.md) · [Integration tests](../../../../tests/DesignPatterns.Tests/Integration/README.md)

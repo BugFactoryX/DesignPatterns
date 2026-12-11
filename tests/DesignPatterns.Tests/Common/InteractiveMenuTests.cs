@@ -23,8 +23,13 @@ public sealed class InteractiveMenuTests
     [InlineData(PatternCategory.Application, "Application & Data", "Cache-Aside", "Intermediate")]
     [InlineData(PatternCategory.Application, "Application & Data", "CQRS", "Intermediate")]
     [InlineData(PatternCategory.Resilience, "Resilience", "Circuit Breaker", "Intermediate")]
+    [InlineData(PatternCategory.Resilience, "Resilience", "Timeout", "Intermediate")]
+    [InlineData(PatternCategory.Resilience, "Resilience", "Bulkhead", "Intermediate")]
     [InlineData(PatternCategory.Integration, "Integration", "Publisher-Subscriber", "Intermediate")]
-    public void CategoryMenuDisplaysTheLiteralGuideAndReturnsThroughBothMenuLevels(PatternCategory category, string label,
+    [InlineData(PatternCategory.Integration, "Integration", "Transactional Outbox", "Advanced")]
+    [InlineData(PatternCategory.Integration, "Integration", "Transactional Inbox", "Advanced")]
+    [InlineData(PatternCategory.Integration, "Integration", "Saga", "Advanced")]
+    public async Task CategoryMenuDisplaysTheLiteralGuideAndReturnsThroughBothMenuLevelsAsync(PatternCategory category, string label,
         string patternName, string difficulty)
     {
         using var output = new StringWriter();
@@ -35,7 +40,7 @@ public sealed class InteractiveMenuTests
         var console = CreateConsole(output,
             (int)category, patternIndex, ViewDocumentation, BackToList, backToMainFromList, Exit);
 
-        var exitCode = new ConsoleApplication(registry, console).Run([]);
+        var exitCode = await new ConsoleApplication(registry, console).RunAsync([], CancellationToken.None);
 
         var screen = output.ToString();
         Assert.Equal(0, exitCode);
@@ -54,7 +59,7 @@ public sealed class InteractiveMenuTests
     [Theory]
     [InlineData(30, false)]
     [InlineData(120, true)]
-    public void CategoryMenuShowsScenarioHintsWhenTheyFit(int width, bool showsScenario)
+    public async Task CategoryMenuShowsScenarioHintsWhenTheyFitAsync(int width, bool showsScenario)
     {
         using var output = new StringWriter();
         var registry = new PatternRegistry();
@@ -62,7 +67,7 @@ public sealed class InteractiveMenuTests
         var console = CreateConsole(output, BehavioralCategory, backToMainFromList, Exit);
         console.Profile.Width = width;
 
-        var exitCode = new ConsoleApplication(registry, console).Run([]);
+        var exitCode = await new ConsoleApplication(registry, console).RunAsync([], CancellationToken.None);
 
         Assert.Equal(0, exitCode);
         var screen = output.ToString();
@@ -72,7 +77,7 @@ public sealed class InteractiveMenuTests
     }
 
     [Fact]
-    public void AllPatternsMenuCanRepeatAnExampleAndOpenComparisonAndAbout()
+    public async Task AllPatternsMenuCanRepeatAnExampleAndOpenComparisonAndAboutAsync()
     {
         using var output = new StringWriter();
         var example = new CountingExample();
@@ -82,7 +87,7 @@ public sealed class InteractiveMenuTests
             BackToMainFromPattern, SingleCategoryAllPatterns + CompareOffset, SingleCategoryAllPatterns + RunAllOffset,
             SingleCategoryAllPatterns + AboutOffset, SingleCategoryAllPatterns + ExitOffset);
 
-        var exitCode = new ConsoleApplication(registry, console).Run([]);
+        var exitCode = await new ConsoleApplication(registry, console).RunAsync([], CancellationToken.None);
 
         var screen = output.ToString();
         Assert.Equal(0, exitCode);
@@ -95,7 +100,7 @@ public sealed class InteractiveMenuTests
     }
 
     [Fact]
-    public void InteractiveMenusDisplayFailuresAndStillAllowExit()
+    public async Task InteractiveMenusDisplayFailuresAndStillAllowExitAsync()
     {
         using var output = new StringWriter();
         var example = new CountingExample(fail: true);
@@ -104,7 +109,7 @@ public sealed class InteractiveMenuTests
             SingleCategoryAllPatterns, FirstPattern, RunExample, BackToMainFromPattern,
             SingleCategoryAllPatterns + RunAllOffset, SingleCategoryAllPatterns + ExitOffset);
 
-        var exitCode = new ConsoleApplication(registry, console).Run([]);
+        var exitCode = await new ConsoleApplication(registry, console).RunAsync([], CancellationToken.None);
 
         var screen = output.ToString();
         Assert.Equal(0, exitCode);
@@ -114,14 +119,14 @@ public sealed class InteractiveMenuTests
     }
 
     [Fact]
-    public void InteractiveRunWritesTheRealExampleToTheSuppliedConsole()
+    public async Task InteractiveRunWritesTheRealExampleToTheSuppliedConsoleAsync()
     {
         using var output = new StringWriter();
         var console = CreateConsole(output,
             AllPatterns, FirstPattern, RunExample, BackToMainFromPattern, Exit);
         var application = new ConsoleApplication(new PatternRegistry(), console);
 
-        var exitCode = application.Run([]);
+        var exitCode = await application.RunAsync([], CancellationToken.None);
 
         Assert.Equal(0, exitCode);
         var screen = output.ToString();
@@ -130,7 +135,7 @@ public sealed class InteractiveMenuTests
     }
 
     [Fact]
-    public void TerminalWithoutAnsiSupportGetsCliUsageInsteadOfAPrompt()
+    public async Task TerminalWithoutAnsiSupportGetsCliUsageInsteadOfAPromptAsync()
     {
         using var output = new StringWriter();
         var console = AnsiConsole.Create(new AnsiConsoleSettings
@@ -141,7 +146,7 @@ public sealed class InteractiveMenuTests
         });
         var application = new ConsoleApplication(new PatternRegistry(), console);
 
-        var exitCode = application.Run([]);
+        var exitCode = await application.RunAsync([], CancellationToken.None);
 
         Assert.Equal(2, exitCode);
         Assert.Contains("with ANSI support", output.ToString());
@@ -204,7 +209,7 @@ public sealed class InteractiveMenuTests
         }
     }
 
-    private sealed class CountingExample(bool fail = false) : IPatternExample
+    private sealed class CountingExample(bool fail = false) : ISynchronousPatternExample
     {
         public string Name => "Counting Example";
 

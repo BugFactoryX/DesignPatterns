@@ -1,6 +1,6 @@
 namespace DesignPatterns.Console.Patterns.Application.Specification;
 
-public sealed class SpecificationExample : IPatternExample
+public sealed class SpecificationExample : ISynchronousPatternExample
 {
     public string Name => "Specification";
 

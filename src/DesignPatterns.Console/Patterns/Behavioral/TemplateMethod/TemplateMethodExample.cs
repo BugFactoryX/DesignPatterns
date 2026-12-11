@@ -1,6 +1,6 @@
 namespace DesignPatterns.Console.Patterns.Behavioral.TemplateMethod;
 
-public sealed class TemplateMethodExample : IPatternExample
+public sealed class TemplateMethodExample : ISynchronousPatternExample
 {
     public string Name => "Template Method";
 

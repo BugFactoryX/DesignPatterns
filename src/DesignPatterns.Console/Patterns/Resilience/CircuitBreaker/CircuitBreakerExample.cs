@@ -1,6 +1,6 @@
 namespace DesignPatterns.Console.Patterns.Resilience.CircuitBreaker;
 
-public sealed class CircuitBreakerExample : IPatternExample
+public sealed class CircuitBreakerExample : ISynchronousPatternExample
 {
     public string Name => "Circuit Breaker";
 

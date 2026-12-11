@@ -1,6 +1,6 @@
 namespace DesignPatterns.Console.Patterns.Behavioral.Memento;
 
-public sealed class MementoExample : IPatternExample
+public sealed class MementoExample : ISynchronousPatternExample
 {
     public string Name => "Memento";
 

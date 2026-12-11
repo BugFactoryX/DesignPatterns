@@ -1,6 +1,6 @@
 namespace DesignPatterns.Console.Patterns.Application.CQRS;
 
-public sealed class CQRSExample : IPatternExample
+public sealed class CQRSExample : ISynchronousPatternExample
 {
     public string Name => "CQRS";
 

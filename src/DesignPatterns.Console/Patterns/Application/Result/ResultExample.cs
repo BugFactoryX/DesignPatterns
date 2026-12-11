@@ -1,6 +1,6 @@
 namespace DesignPatterns.Console.Patterns.Application.Result;
 
-public sealed class ResultExample : IPatternExample
+public sealed class ResultExample : ISynchronousPatternExample
 {
     public string Name => "Result";
 

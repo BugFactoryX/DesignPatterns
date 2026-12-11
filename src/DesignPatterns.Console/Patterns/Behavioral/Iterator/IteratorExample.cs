@@ -1,6 +1,6 @@
 namespace DesignPatterns.Console.Patterns.Behavioral.Iterator;
 
-public sealed class IteratorExample : IPatternExample
+public sealed class IteratorExample : ISynchronousPatternExample
 {
     public string Name => "Iterator";
 

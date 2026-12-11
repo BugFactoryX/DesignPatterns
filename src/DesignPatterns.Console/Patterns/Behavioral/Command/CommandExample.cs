@@ -1,6 +1,6 @@
 namespace DesignPatterns.Console.Patterns.Behavioral.Command;
 
-public sealed class CommandExample : IPatternExample
+public sealed class CommandExample : ISynchronousPatternExample
 {
     public string Name => "Command";
 

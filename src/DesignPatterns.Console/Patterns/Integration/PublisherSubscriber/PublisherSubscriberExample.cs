@@ -1,6 +1,6 @@
 namespace DesignPatterns.Console.Patterns.Integration.PublisherSubscriber;
 
-public sealed class PublisherSubscriberExample : IPatternExample
+public sealed class PublisherSubscriberExample : ISynchronousPatternExample
 {
     public string Name => "Publisher-Subscriber";
 

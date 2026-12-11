@@ -1,6 +1,6 @@
 namespace DesignPatterns.Console.Patterns.Structural.Composite;
 
-public sealed class CompositeExample : IPatternExample
+public sealed class CompositeExample : ISynchronousPatternExample
 {
     public string Name => "Composite";
 

@@ -1,6 +1,6 @@
 namespace DesignPatterns.Console.Patterns.Structural.Facade;
 
-public sealed class FacadeExample : IPatternExample
+public sealed class FacadeExample : ISynchronousPatternExample
 {
     public string Name => "Facade";
 

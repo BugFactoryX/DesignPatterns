@@ -10,5 +10,5 @@ public interface IPatternExample
 
     PatternCategory Category { get; }
 
-    void Run(Action<string> writeLine);
+    Task RunAsync(Action<string> writeLine, CancellationToken cancellationToken);
 }
