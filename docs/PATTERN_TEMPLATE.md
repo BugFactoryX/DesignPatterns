@@ -1,29 +1,36 @@
 # Pattern README template
 
-Replace the title with the pattern's display name. Use the headings below in order. Describe one concrete example and use the exact names from the implementation.
+Use the registered display name as the title. Build one lesson around the actual runner, the types it uses, the calls it makes, and the results a learner can see.
 
 Use the [engineering guidelines](engineering-guidelines.md) for the runnable example and its implementation excerpts. Check exact path casing, consumed results, diagram participants, and the recorded output when the example changes.
 
 | Heading | What to include |
 |---|---|
-| Overview | Introduce the example and the change it demonstrates. |
-| Category | Name the GoF category and link to its index. |
-| Difficulty | Choose Beginner, Intermediate, or Advanced and explain the skill involved. |
+| Pattern Overview | Introduce the example and link its category. |
+| Difficulty | Use 🟢 Beginner, 🟡 Intermediate, or 🔴 Advanced consistently with the index and learning path. Explain the skill involved. |
+| Prerequisites | Name the C# ideas a learner needs and link to the relevant section of the learning guide. |
 | Intent | Explain the design goal in one sentence. |
-| Problem | Describe the pressure that makes the direct approach awkward. |
-| Without the Pattern | Show a concrete C# snippet that illustrates the direct approach and explain its limits. |
-| Solution | Explain how the participating objects solve the same problem. |
+| The Problem | Describe the pressure that makes the direct approach awkward. |
+| Real-World Analogy | Explain a familiar situation with the same design trade-off. |
+| Without the Pattern | Show a direct C# approach and the simple case where it is adequate. |
+| Why the Previous Solution Becomes a Problem | Name the change that makes the direct approach harder to maintain. |
+| With the Pattern | Explain the actual implementation, show a short C# excerpt, and link to the runner. |
 | UML Class Diagram | Use a Mermaid class diagram with the actual participants and significant relationships. |
-| Pattern Participants | Explain each participant's responsibility and link to its source. |
+| Pattern Participants | Introduce the main roles and where their responsibilities meet. |
 | Folder Structure | Explain where the roles and runnable example live. |
-| Implementation | Show a small C# excerpt using actual types and methods and point to the source. |
-| Execution Example | Give the CLI command with the display name quoted when it contains spaces. |
-| Expected Output | Include representative output produced by the example. |
+| File-by-File Explanation | Link every source file in a table of roles, responsibilities, and reasons. Suggest a reading order. |
+| Step-by-Step Execution | Give the runnable CLI command and follow the actual calls in numbered steps. Add a sequence or state diagram when it clarifies the flow. |
+| Expected Output | Put the observed console output in a `text` fence immediately after this heading and a blank line. The application tests read that exact section. |
+| Unit Tests Explained | Link to the fixture and explain the behavior proven by its tests. |
 | When to Use | Give a condition that justifies the pattern. |
 | When Not to Use | Describe a simpler approach for a smaller problem. |
 | Advantages | Explain the concrete benefit. |
 | Disadvantages | Explain the implementation cost or limitation. |
 | Real-World Use Cases | Give one or two applied examples. |
-| Common Mistakes | Name a specific misuse and its consequence. |
+| Common Beginner Mistakes | Name a specific misuse and its consequence. |
+| Practical Exercise | Give a small task that uses the example and asks the learner to predict an observable result. |
 | Related Patterns | Link to related guides and explain the difference or connection. |
 | Summary | End with a point the reader can apply to a new problem. |
+| Navigation | Link home, the index, category, learning path, and related patterns. Follow the learning path for previous and next lessons. |
+
+[Repository home](../README.md) · [Learning guide](LEARNING_GUIDE.md) · [Documentation](README.md)

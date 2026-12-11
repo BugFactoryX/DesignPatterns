@@ -4,22 +4,7 @@ The solution contains one executable and one test project. The project reference
 
 ## Project layout
 
-```text
-.
-├── .github/workflows/ci.yml
-├── docs/
-├── src/DesignPatterns.Console/
-│   ├── Common/
-│   ├── Presentation/
-│   └── Patterns/
-│       ├── Creational/
-│       ├── Structural/
-│       └── Behavioral/
-├── tests/DesignPatterns.Tests/
-├── DesignPatterns.slnx
-├── Directory.Build.props
-└── global.json
-```
+The executable owns startup, presentation, and examples. The test project references the executable and mirrors its three pattern categories. The repository home shows the canonical folder tree and the guide for each area. [Project structure](../README.md#project-structure)
 
 ## Startup and execution
 
@@ -58,6 +43,8 @@ Each runner provides scenario metadata, assembles new objects for the demonstrat
 
 The [project file](../src/DesignPatterns.Console/DesignPatterns.Console.csproj) copies guides into both build and publish output. Pattern folders use the PascalCase form of the display name. For example, Chain of Responsibility uses `ChainOfResponsibility`. The renderer forms the folder name with invariant title casing and removes spaces. It uses the category and the application output directory to find the guide. It reads the shared comparisons from `Docs/PATTERN_COMPARISON.md`.
 
+The menu prints those Markdown files as text. Use a Markdown viewer, such as GitHub, to render their diagrams and navigate their links. The same lesson output can be checked in both places against the runner's output.
+
 [Directory.Build.props](../Directory.Build.props) owns the target framework, nullable context, and implicit-import setting. Each project declares its imports in its own file. [Console imports](../src/DesignPatterns.Console/GlobalUsings.cs) · [Test imports](../tests/DesignPatterns.Tests/GlobalUsings.cs)
 
 ## Add or change a pattern
@@ -66,3 +53,5 @@ The [project file](../src/DesignPatterns.Console/DesignPatterns.Console.csproj) 
 2. Register the runner in [PatternRegistry](../src/DesignPatterns.Console/Common/PatternRegistry.cs) and keep the folder, namespace, and guide paths aligned with the PascalCase name.
 3. Write the [pattern guide](PATTERN_TEMPLATE.md) from verified behavior. Update the category guide and [index](PATTERN_INDEX.md).
 4. Add [unit tests](../tests/DesignPatterns.Tests/README.md) for the defining pattern behavior and relevant invalid operations. Check build output, the CLI run, and the guide links.
+
+[Repository home](../README.md) · [Console project](../src/DesignPatterns.Console/README.md) · [Documentation](README.md)

@@ -1,39 +1,57 @@
 # Bridge
 
-## Overview
+## Pattern Overview
 
 A basic remote controls a television. An advanced remote uses the same device contract to mute a radio.
 
-## Category
-
-[Structural](../README.md)
+**Category** [Structural](../README.md)
 
 ## Difficulty
 
-**Intermediate**. Follow the abstraction and implementation sides of the bridge.
+🟡 **Intermediate**. Follow the abstraction and implementation sides of the bridge.
+
+## Prerequisites
+
+Know how a class holds another object and calls it through an interface. Basic inheritance helps with the advanced remote. [Refresh the relevant C# concept](../../../../../docs/LEARNING_GUIDE.md#composition-and-encapsulation).
 
 ## Intent
 
 Lets remote controls and devices vary independently through a shared device contract.
 
-## Problem
+## The Problem
 
 Device types and remote features grow independently. Device-specific remote subclasses would multiply with each new combination.
 
+## Real-World Analogy
+
+A universal remote puts buttons on one side and support for different devices on the other. You can add a mute button or add support for a new receiver without building a separate remote model for every combination.
+
 ## Without the Pattern
 
-A television-specific class can delegate directly to its television. A radio remote and advanced remotes would need their own implementations.
+A caller can configure one television directly.
 
 ```csharp
-public sealed class TelevisionRemote(Television television)
-{
-    public void VolumeUp() => television.SetVolume(television.Volume + 10);
-}
+var television = new Television();
+television.TurnOn();
+television.SetVolume(television.Volume + 10);
 ```
 
-## Solution
+## Why the Previous Solution Becomes a Problem
 
-RemoteControl defines operations for callers and delegates device operations to IDevice. AdvancedRemoteControl adds mute through the same bridge. The device types implement the device contract independently.
+A television-specific remote is reasonable by itself. With basic and advanced controls across multiple device types, one class per pairing repeats common operations and makes each dimension harder to change.
+
+## With the Pattern
+
+`RemoteControl` holds an `IDevice`. The device side owns power and volume details, while `AdvancedRemoteControl` extends the control side with mute.
+
+```csharp
+var radio = new Radio();
+var remote = new AdvancedRemoteControl(radio);
+remote.TogglePower();
+remote.Mute();
+```
+
+[Full runnable example](BridgeExample.cs)
 
 ## UML Class Diagram
 
@@ -65,9 +83,8 @@ classDiagram
 - [`RemoteControl`](RemoteControl.cs) defines the basic control abstraction.
 - [`AdvancedRemoteControl`](AdvancedRemoteControl.cs) adds mute without knowing the device type.
 - [`IDevice`](IDevice.cs) defines the configurable implementation side and its shared volume bounds.
-- [`Television`](Television.cs) implements television power and volume.
-- [`Radio`](Radio.cs) implements radio power and volume.
-- [`BridgeExample`](BridgeExample.cs) creates and runs the scenario.
+
+The runnable example connects the roles for this scenario. The file table covers every participating source file.
 
 ## Folder Structure
 
@@ -82,24 +99,30 @@ Bridge/
 └── README.md
 ```
 
-## Implementation
+## File-by-File Explanation
 
-Compose a remote with any device that implements the contract. The combination is decided at construction.
+| File | Pattern role | Responsibility | Why it exists |
+| --- | --- | --- | --- |
+| [`IDevice.cs`](IDevice.cs) | Implementation contract | Exposes power and volume operations and their shared bounds. | Connects either remote to a supported device. |
+| [`Television.cs`](Television.cs) | Concrete implementation | Tracks television power and clamps its volume. | Supplies one device that works with the same control contract. |
+| [`Radio.cs`](Radio.cs) | Concrete implementation | Tracks radio power and starts with its own default volume. | Shows that devices can have distinct behavior within the same contract. |
+| [`RemoteControl.cs`](RemoteControl.cs) | Abstraction | Uses the stored `IDevice` for power and volume controls. | Keeps control operations independent of the chosen device. |
+| [`AdvancedRemoteControl.cs`](AdvancedRemoteControl.cs) | Refined abstraction | Adds `Mute()` to the inherited controls. | Extends the remote side without adding device-specific variants. |
+| [`BridgeExample.cs`](BridgeExample.cs) | Demonstration | Runs the scenario and writes its observable results. | Shows the sequence a caller can repeat. |
 
-```csharp
-var radio = new Radio();
-var remote = new AdvancedRemoteControl(radio);
-remote.TogglePower();
-remote.Mute();
-```
+Start with [`IDevice.cs`](IDevice.cs) and [`Television.cs`](Television.cs), then read the remaining roles in table order. Read [`BridgeExample.cs`](BridgeExample.cs) last to trace the setup and calls.
 
-## Execution Example
+## Step-by-Step Execution
 
 From the repository root, run the example with the CLI.
 
 ```bash
 dotnet run --project src/DesignPatterns.Console -- --run Bridge
 ```
+
+1. The runner pairs a `RemoteControl` with `Television`, then toggles power and increases its volume.
+2. It pairs an `AdvancedRemoteControl` with `Radio`, turns it on, and calls `Mute()`. Mute sets the device volume to the minimum defined by `IDevice`.
+3. Both remotes perform their operations through `IDevice`. The runner reads the resulting power and volume values from the actual devices.
 
 ## Expected Output
 
@@ -108,6 +131,13 @@ Scenario: Remote controls for a television and a radio
 Television powered on: True, volume: 40
 Radio powered on: True, volume: 0
 ```
+
+## Unit Tests Explained
+
+[Open BridgeTests.cs](../../../../../tests/DesignPatterns.Tests/Structural/BridgeTests.cs) to see what the example guarantees.
+
+- `BasicRemoteTogglesPowerAndIncreasesVolumeThroughTheDeviceContract` checks the common remote operations.
+- `AdvancedRemoteCanMuteEitherDevice` checks that the same advanced operation works with both supported devices.
 
 ## When to Use
 
@@ -129,9 +159,13 @@ The extra interface adds design work, especially when devices have very differen
 
 Shape APIs over multiple renderers, data access APIs over different backends, and remote controls over devices.
 
-## Common Mistakes
+## Common Beginner Mistakes
 
 Type-checking concrete devices in the remote ties the two hierarchies together again.
+
+## Practical Exercise
+
+Pair `AdvancedRemoteControl` with a `Television` using the existing constructors. Predict the volume when you increase it once and then mute. Identify the side you would change to support a new kind of device.
 
 ## Related Patterns
 
@@ -141,3 +175,11 @@ Type-checking concrete devices in the remote ties the two hierarchies together a
 ## Summary
 
 Use composition across variation points that need to grow separately.
+
+## Navigation
+
+[Repository home](../../../../../README.md) · [Pattern index](../../../../../docs/PATTERN_INDEX.md) · [Back to Structural](../README.md) · [Learning path](../../../../../README.md#learning-path) · [Related patterns](#related-patterns)
+
+| Previous pattern | Next pattern |
+| --- | --- |
+| [Composite](../Composite/README.md) | [Flyweight](../Flyweight/README.md) |

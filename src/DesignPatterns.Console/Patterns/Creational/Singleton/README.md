@@ -1,38 +1,56 @@
 # Singleton
 
-## Overview
+## Pattern Overview
 
 Two callers read a shared configuration instance for display and paging.
 
-## Category
-
-[Creational](../README.md)
+**Category** [Creational](../README.md)
 
 ## Difficulty
 
-**Intermediate**. Distinguish safe initialization from safe access to shared state.
+🟡 **Intermediate**. Distinguish safe initialization from safe access to shared state.
+
+## Prerequisites
+
+Know what an instance is and how `ReferenceEquals()` differs from comparing the values in two objects. [Refresh the relevant C# concept](../../../../../docs/LEARNING_GUIDE.md#classes-and-objects).
 
 ## Intent
 
 Provides one lazily initialized, thread-safe application configuration.
 
-## Problem
+## The Problem
 
 Multiple callers need the same application-wide values. Independent construction leaves each caller responsible for choosing them consistently.
 
+## Real-World Analogy
+
+Two staff members consult the same read-only copy of an office schedule at the front desk. They agree on the schedule because both use the same physical copy.
+
 ## Without the Pattern
 
-Explicitly pass the same immutable settings object. This works well when composition can reach both callers.
+Explicitly pass the same immutable settings object.
 
 ```csharp
 var settings = new { Theme = "Dark", PageSize = 20 };
-ShowDashboard(settings.Theme);
-ShowResults(settings.PageSize);
+Console.WriteLine($"Dashboard theme: {settings.Theme}");
+Console.WriteLine($"Rows per page: {settings.PageSize}");
 ```
 
-## Solution
+## Why the Previous Solution Becomes a Problem
 
-Make construction private and expose the one instance through `Lazy<T>`. `ExecutionAndPublication` coordinates initialization across threads. Configuration properties are read-only.
+Passing one immutable value from the composition point is often the easiest design. A dedicated instance can help when there is an explicit requirement for one shared object and several callers reach it independently. Global access also makes ownership less visible.
+
+## With the Pattern
+
+`ApplicationConfiguration` has a private constructor and uses a single `Lazy<ApplicationConfiguration>` field. `Instance` initializes that object on demand and returns the same reference on later calls.
+
+```csharp
+var display = ApplicationConfiguration.Instance;
+var paging = ApplicationConfiguration.Instance;
+var shared = ReferenceEquals(display, paging);
+```
+
+[Full runnable example](SingletonExample.cs)
 
 ## UML Class Diagram
 
@@ -49,7 +67,8 @@ classDiagram
 ## Pattern Participants
 
 - [`ApplicationConfiguration`](ApplicationConfiguration.cs) owns instance creation and exposes immutable configuration data.
-- [`SingletonExample`](SingletonExample.cs) creates and runs the scenario.
+
+The runnable example connects the roles for this scenario. The file table covers every participating source file.
 
 ## Folder Structure
 
@@ -60,23 +79,26 @@ Singleton/
 └── README.md
 ```
 
-## Implementation
+## File-by-File Explanation
 
-The first access initializes the instance. Later accesses return the same reference.
+| File | Pattern role | Responsibility | Why it exists |
+| --- | --- | --- | --- |
+| [`ApplicationConfiguration.cs`](ApplicationConfiguration.cs) | Singleton | Uses a private constructor and lazy, thread-safe initialization for one instance. | Provides one stable set of read-only configuration values for all callers in this type context. |
+| [`SingletonExample.cs`](SingletonExample.cs) | Demonstration | Runs the scenario and writes its observable results. | Shows the sequence a caller can repeat. |
 
-```csharp
-var display = ApplicationConfiguration.Instance;
-var paging = ApplicationConfiguration.Instance;
-var shared = ReferenceEquals(display, paging);
-```
+Start with [`ApplicationConfiguration.cs`](ApplicationConfiguration.cs). Read [`SingletonExample.cs`](SingletonExample.cs) last to trace the setup and calls.
 
-## Execution Example
+## Step-by-Step Execution
 
 From the repository root, run the example with the CLI.
 
 ```bash
 dotnet run --project src/DesignPatterns.Console -- --run Singleton
 ```
+
+1. The runner reads `ApplicationConfiguration.Instance` for display settings. The first value access creates the shared configuration if needed.
+2. A second read, for paging settings, obtains the same object. Its read-only `Theme` and `PageSize` properties can be used by both callers.
+3. The runner calls `ReferenceEquals()` and prints `True`, demonstrating identity as well as consistent values.
 
 ## Expected Output
 
@@ -86,6 +108,13 @@ Theme: Dark
 Page size: 20
 Same instance: True
 ```
+
+## Unit Tests Explained
+
+[Open SingletonTests.cs](../../../../../tests/DesignPatterns.Tests/Creational/SingletonTests.cs) to see what the example guarantees.
+
+- `CallersShareTheSameImmutableConfiguration` checks reference identity and the exposed values.
+- `ParallelAccessReturnsOneInstance` checks that concurrent readers get the same instance.
 
 ## When to Use
 
@@ -107,9 +136,13 @@ Global access hides dependencies and can make isolation and replacement difficul
 
 A process-wide immutable configuration or a single shared coordinator with an explicit lifecycle.
 
-## Common Mistakes
+## Common Beginner Mistakes
 
 Thread-safe creation leaves later mutations to the object's own synchronization policy. Adding live mutable properties here would introduce shared state and new race conditions.
+
+## Practical Exercise
+
+Compare two reads of `Instance`. Then sketch how you would pass display settings explicitly into another class if a test needed a different theme for each call.
 
 ## Related Patterns
 
@@ -118,3 +151,11 @@ Thread-safe creation leaves later mutations to the object's own synchronization 
 ## Summary
 
 Treat singleton identity and thread safety of the instance's data as separate concerns.
+
+## Navigation
+
+[Repository home](../../../../../README.md) · [Pattern index](../../../../../docs/PATTERN_INDEX.md) · [Back to Creational](../README.md) · [Learning path](../../../../../README.md#learning-path) · [Related patterns](#related-patterns)
+
+| Previous pattern | Next pattern |
+| --- | --- |
+| [Abstract Factory](../AbstractFactory/README.md) | [Composite](../../Structural/Composite/README.md) |
