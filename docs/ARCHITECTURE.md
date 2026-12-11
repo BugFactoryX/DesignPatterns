@@ -4,7 +4,7 @@ The solution contains one executable and one test project. The project reference
 
 ## Project layout
 
-The executable owns startup, presentation, and examples. The test project references the executable and mirrors its three pattern categories. The repository home shows the canonical folder tree and the guide for each area. [Project structure](../README.md#project-structure)
+The executable owns startup, presentation, and examples. The test project references the executable and mirrors its three pattern categories. Use the repository home to find the guides for each area. [Project structure](../README.md#project-structure)
 
 ## Startup and execution
 

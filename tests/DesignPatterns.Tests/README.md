@@ -1,56 +1,15 @@
 # DesignPatterns test project
 
-## Overview
+The project groups pattern tests the same way as the source. It also checks the menu and CLI in their own fixtures.
 
-The xUnit project exercises pattern behavior and the common entry routes through the console project reference.
+| Area | Behavior it checks |
+| --- | --- |
+| [Creational](Creational/README.md) | Construction, matching factories, independent copies, and shared identity. |
+| [Structural](Structural/README.md) | Delegation, wrappers, tree totals, and shared data. |
+| [Behavioral](Behavioral/README.md) | Routing, state changes, replaceable algorithms, and notification order. |
+| [Common](Common/README.md) | Catalog consistency, command results, and how learners move through the menu. |
+| [GlobalUsings.cs](GlobalUsings.cs) | Imports the type namespaces and xUnit for this project. |
 
-## Purpose
+Read [StrategyTests.cs](Behavioral/StrategyTests.cs) to see how a test changes a dependency and observes the result. Then read [ProxyTests.cs](Structural/ProxyTests.cs) to see how a load count proves that an object is created only when needed.
 
-Make the examples' guarantees reproducible and help learners see how a design choice changes an observable result.
-
-## Responsibilities
-
-Pattern tests cover each example's distinctive behavior. Common tests verify registration, command arguments, captured output, failure reporting, and menu navigation.
-
-## Folder Structure
-
-The category folders mirror the implementation. Common contains fixtures that act on the application as a whole.
-
-## Components
-
-| Component | Responsibility | Explanation |
-| --- | --- | --- |
-| [Creational](Creational/README.md) | Creation fixtures | Verify construction, family compatibility, identity, and independence after copying. |
-| [Structural](Structural/README.md) | Composition fixtures | Verify delegation, wrapping, shared types, and composite totals. |
-| [Behavioral](Behavioral/README.md) | Collaboration fixtures | Verify routing, state transitions, switching, and delivery order. |
-| [Common](Common/README.md) | Application fixtures | Verify menu choices, catalog behavior, and CLI results. |
-| [GlobalUsings.cs](GlobalUsings.cs) | Test namespace imports | Keeps imports owned by this project, including xUnit and the tested types. |
-
-## How It Works
-
-From the repository root, run:
-
-```bash
-dotnet test DesignPatterns.slnx -c Release
-```
-
-A typical test arranges a small example, calls the operation, and asserts the resulting state or output.
-
-## How It Connects to the Application
-
-The project references the console executable. CI builds Release, executes the suite, and then smoke-tests the catalog through the CLI. [CI workflow](../../.github/workflows/ci.yml)
-
-## Learning Guide
-
-1. Read [StrategyTests.cs](Behavioral/StrategyTests.cs) to see one context exercised with several implementations.
-2. Read [ProxyTests.cs](Structural/ProxyTests.cs) to see how a test verifies lazy behavior through an observable load count.
-3. Save [Common](Common/README.md) for when you want to understand the CLI or menu contract.
-
-## Related Documentation
-
-- [Test instructions](AGENTS.md)
-- [Run the tests](../../docs/GETTING_STARTED.md#run-the-tests)
-
-## Navigation
-
-[Repository home](../../README.md) · [All tests](../README.md) · [Pattern index](../../docs/PATTERN_INDEX.md)
+[Run the tests](../../docs/GETTING_STARTED.md#run-the-tests) · [Console project](../../src/DesignPatterns.Console/README.md)
