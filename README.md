@@ -3,7 +3,7 @@
 </h1>
 
 <p align="center">
-  Run 33 design patterns in a .NET console app. Explore all 23 classic <strong>Gang of Four patterns</strong> and 10 modern examples.
+  Run 38 design patterns in a .NET console app. Explore all 23 classic <strong>Gang of Four patterns</strong> and 15 modern examples.
   If you know basic C#, start with Builder to see how a pattern solves a problem in working code.
 </p>
 
@@ -30,23 +30,23 @@ Choose a pattern, run its example, and open the lesson when you want to follow t
 <details>
 <summary>See the other console views</summary>
 
-**Browse and choose.** The Resilience menu lists two examples and their scenarios. Open Circuit Breaker to see its difficulty, learning goal, and actions.
+**Browse and choose.** The Resilience menu lists four examples and their scenarios. Open Timeout to see its difficulty, learning goal, and actions.
 
-![Resilience category with Retry and Circuit Breaker](docs/assets/console/category-menu.png)
+![Resilience category with Retry, Circuit Breaker, Timeout, and Bulkhead](docs/assets/console/category-menu.png)
 
-![Circuit Breaker menu showing its difficulty, Run Example, and View Documentation](docs/assets/console/pattern-menu.png)
+![Timeout menu showing its difficulty, Run Example, and View Documentation](docs/assets/console/pattern-menu.png)
 
-**Run and read.** Circuit Breaker uses a controlled clock to show failed quotes, a blocked call, and a recovery probe. The console prints the guides with highlighted headings. The GitHub guides include clickable links and rendered diagrams.
+**Run and read.** Timeout uses a controlled clock to show a late shipping quote and caller cancellation. The console prints the guides with highlighted headings. The GitHub guides include clickable links and rendered diagrams.
 
-![Circuit Breaker console output showing failure, blocking, and recovery](docs/assets/console/example-execution.png)
+![Timeout console output showing an on-time quote, a late result, and caller cancellation](docs/assets/console/example-execution.png)
 
-![Circuit Breaker Markdown lesson printed in the console](docs/assets/console/documentation-view.png)
+![Timeout Markdown lesson printed in the console](docs/assets/console/documentation-view.png)
 
 ![Pattern comparison guide printed in the console](docs/assets/console/pattern-comparison.png)
 
 **Check the whole catalog.** The summary counts successes and failures by category and names failed examples.
 
-![Interactive run-all result with 33 passes across six categories](docs/assets/console/run-all-summary.png)
+![Interactive run-all result with 38 passes across six categories](docs/assets/console/run-all-summary.png)
 
 </details>
 
@@ -140,12 +140,17 @@ Each example is a deterministic simulation using local data.
 | --- | --- |
 | [Retry](src/DesignPatterns.Console/Patterns/Resilience/Retry/README.md) | Recover a transiently failing stock lookup |
 | [Circuit Breaker](src/DesignPatterns.Console/Patterns/Resilience/CircuitBreaker/README.md) | Pause failing quotes and run a recovery probe |
+| [Timeout](src/DesignPatterns.Console/Patterns/Resilience/Timeout/README.md) | Stop waiting for a late shipping quote |
+| [Bulkhead](src/DesignPatterns.Console/Patterns/Resilience/Bulkhead/README.md) | Keep billing available when inventory is at capacity |
 
 #### Integration
 
 | Pattern | Example |
 | --- | --- |
 | [Publisher-Subscriber](src/DesignPatterns.Console/Patterns/Integration/PublisherSubscriber/README.md) | Send shipment and inventory messages by topic |
+| [Transactional Outbox](src/DesignPatterns.Console/Patterns/Integration/TransactionalOutbox/README.md) | Save an order and record its event in one commit |
+| [Transactional Inbox](src/DesignPatterns.Console/Patterns/Integration/TransactionalInbox/README.md) | Apply a repeated fulfillment message once |
+| [Saga](src/DesignPatterns.Console/Patterns/Integration/Saga/README.md) | Coordinate checkout and compensate after a failed step |
 
 ## Learning path
 
@@ -202,12 +207,12 @@ See the [fixtures](tests/DesignPatterns.Tests/README.md) and [verification comma
 
 - [Getting started](docs/GETTING_STARTED.md) for terminal setup, CLI flags, and publishing.
 - [Learning guide](docs/LEARNING_GUIDE.md) for C# concepts and the order of lessons.
-- [Pattern index](docs/PATTERN_INDEX.md) for all 33 runnable examples and their lessons.
+- [Pattern index](docs/PATTERN_INDEX.md) for all 38 runnable examples and their lessons.
 - [Pattern comparisons](docs/PATTERN_COMPARISON.md) for designs that look alike or solve related problems.
 
 ## Roadmap
 
-The app runs 33 examples. The [roadmap](docs/ROADMAP.md) tracks five planned lessons that will bring the catalog to 38.
+The [roadmap](docs/ROADMAP.md) records both completed modern batches and the shape of the final catalog.
 
 ## Contributing
 

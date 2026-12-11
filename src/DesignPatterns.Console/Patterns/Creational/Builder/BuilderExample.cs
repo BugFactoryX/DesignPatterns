@@ -1,6 +1,6 @@
 namespace DesignPatterns.Console.Patterns.Creational.Builder;
 
-public sealed class BuilderExample : IPatternExample
+public sealed class BuilderExample : ISynchronousPatternExample
 {
     public string Name => "Builder";
 

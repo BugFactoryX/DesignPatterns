@@ -3,13 +3,13 @@ namespace DesignPatterns.Tests.Common;
 public sealed class PatternRegistryTests
 {
     [Fact]
-    public void DefaultCatalogContainsAll33PatternsWithUniqueNamesAndCompleteMetadata()
+    public void DefaultCatalogContainsAll38PatternsWithUniqueNamesAndCompleteMetadata()
     {
         var registry = new PatternRegistry();
 
         var patterns = registry.All;
 
-        Assert.Equal(33, patterns.Count);
+        Assert.Equal(38, patterns.Count);
         Assert.Equal(patterns.Count, patterns.Select(pattern => pattern.Name).Distinct(StringComparer.OrdinalIgnoreCase).Count());
         Assert.All(patterns, pattern =>
         {
@@ -25,8 +25,8 @@ public sealed class PatternRegistryTests
     [InlineData(PatternCategory.Structural, 7)]
     [InlineData(PatternCategory.Behavioral, 11)]
     [InlineData(PatternCategory.Application, 7)]
-    [InlineData(PatternCategory.Resilience, 2)]
-    [InlineData(PatternCategory.Integration, 1)]
+    [InlineData(PatternCategory.Resilience, 4)]
+    [InlineData(PatternCategory.Integration, 4)]
     public void CategoryFilterReturnsOnlyItsRegisteredPatterns(PatternCategory category, int expectedCount)
     {
         var registry = new PatternRegistry();
@@ -44,6 +44,7 @@ public sealed class PatternRegistryTests
     [InlineData("cAcHe-aSiDe", "Cache-Aside", PatternCategory.Application)]
     [InlineData("cIrCuIt bReAkEr", "Circuit Breaker", PatternCategory.Resilience)]
     [InlineData("pUbLiShEr-sUbScRiBeR", "Publisher-Subscriber", PatternCategory.Integration)]
+    [InlineData("tRaNsAcTiOnAl iNbOx", "Transactional Inbox", PatternCategory.Integration)]
     public void FindMatchesDisplayNamesIgnoringCase(string input, string expectedName, PatternCategory expectedCategory)
     {
         var registry = new PatternRegistry();

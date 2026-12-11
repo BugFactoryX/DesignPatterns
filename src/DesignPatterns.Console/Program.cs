@@ -1,1 +1,1 @@
-return new ConsoleApplication(new PatternRegistry(), AnsiConsole.Console).Run(args);
+return await new ConsoleApplication(new PatternRegistry(), AnsiConsole.Console).RunAsync(args, CancellationToken.None);

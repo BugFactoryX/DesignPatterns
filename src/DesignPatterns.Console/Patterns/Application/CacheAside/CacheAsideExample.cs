@@ -1,6 +1,6 @@
 namespace DesignPatterns.Console.Patterns.Application.CacheAside;
 
-public sealed class CacheAsideExample : IPatternExample
+public sealed class CacheAsideExample : ISynchronousPatternExample
 {
     public string Name => "Cache-Aside";
 

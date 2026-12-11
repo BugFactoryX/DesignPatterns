@@ -1,6 +1,6 @@
 namespace DesignPatterns.Console.Patterns.Structural.Proxy;
 
-public sealed class ProxyExample : IPatternExample
+public sealed class ProxyExample : ISynchronousPatternExample
 {
     public string Name => "Proxy";
 

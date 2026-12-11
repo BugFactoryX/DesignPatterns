@@ -1,6 +1,6 @@
 namespace DesignPatterns.Console.Patterns.Creational.Singleton;
 
-public sealed class SingletonExample : IPatternExample
+public sealed class SingletonExample : ISynchronousPatternExample
 {
     public string Name => "Singleton";
 

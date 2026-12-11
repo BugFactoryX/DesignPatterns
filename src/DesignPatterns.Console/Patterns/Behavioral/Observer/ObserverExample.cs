@@ -1,6 +1,6 @@
 namespace DesignPatterns.Console.Patterns.Behavioral.Observer;
 
-public sealed class ObserverExample : IPatternExample
+public sealed class ObserverExample : ISynchronousPatternExample
 {
     public string Name => "Observer";
 

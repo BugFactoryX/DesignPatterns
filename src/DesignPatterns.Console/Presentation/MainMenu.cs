@@ -7,7 +7,7 @@ public sealed class MainMenu(PatternRegistry registry, IAnsiConsole console, Pat
 
     private readonly PatternMenu _patternMenu = new(registry, console, renderer);
 
-    public void Run()
+    public async Task RunAsync(CancellationToken cancellationToken)
     {
         var categories = registry.All.GroupBy(example => example.Category).OrderBy(group => group.Key).ToArray();
         var sections = categories.GroupBy(category =>
@@ -48,19 +48,19 @@ public sealed class MainMenu(PatternRegistry registry, IAnsiConsole console, Pat
         var promptTitle = PromptTitle;
         while (true)
         {
-            var choice = console.Prompt(prompt.Title(promptTitle));
+            var choice = await console.PromptAsync(prompt.Title(promptTitle), cancellationToken);
 
             promptTitle = PromptTitle;
             switch (choice.Action)
             {
                 case MenuAction.Browse:
-                    _patternMenu.Browse(choice.Category);
+                    await _patternMenu.BrowseAsync(choice.Category, cancellationToken);
                     break;
                 case MenuAction.Compare:
-                    renderer.ShowComparison();
+                    await renderer.ShowComparisonAsync(cancellationToken);
                     break;
                 case MenuAction.RunAll:
-                    if (!renderer.RunAll(registry.All))
+                    if (!await renderer.RunAllAsync(registry.All, cancellationToken))
                     {
                         promptTitle = $"[red]One or more examples failed.[/] {PromptTitle}";
                     }

@@ -60,6 +60,8 @@ The first `--` separates options for `dotnet run` from the application's own arg
 dotnet run --project src/DesignPatterns.Console -c Release --no-build -- --list
 dotnet run --project src/DesignPatterns.Console -c Release --no-build -- --run Strategy
 dotnet run --project src/DesignPatterns.Console -c Release --no-build -- --run "Chain of Responsibility"
+dotnet run --project src/DesignPatterns.Console -c Release --no-build -- --run Timeout
+dotnet run --project src/DesignPatterns.Console -c Release --no-build -- --run "Transactional Inbox"
 dotnet run --project src/DesignPatterns.Console -c Release --no-build -- --run-all
 dotnet run --project src/DesignPatterns.Console -c Release --no-build -- --help
 ```
@@ -75,7 +77,7 @@ Exit code `0` means success. Code `1` means an example failed. Code `2` means in
 
 ## Run the tests
 
-Run the suite against the Release build created above. The smoke command then runs every console example so you can also verify its visible behavior.
+Run the suite against the Release build created above. The smoke command then runs all 38 console examples so you can also verify their visible behavior.
 
 ```bash
 dotnet test DesignPatterns.slnx -c Release --no-build

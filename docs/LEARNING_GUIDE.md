@@ -142,10 +142,13 @@ Start with the direct C# version. Identify a specific change that makes it hard 
 
 ## Modern lesson order
 
-After the classic exercises, choose a category under **Modern Design Patterns** in the console. These ten examples apply the same C# ideas to application boundaries, failure handling, and messaging. They run with local data and simulated dependencies.
+After the classic exercises, choose a category under **Modern Design Patterns** in the console. These 15 examples apply the same C# ideas to application boundaries, failure handling, and messaging. They run with local data and simulated dependencies.
 
 1. Follow decisions and data through [Simple Factory](../src/DesignPatterns.Console/Patterns/Application/SimpleFactory/README.md), [Result](../src/DesignPatterns.Console/Patterns/Application/Result/README.md), [Repository](../src/DesignPatterns.Console/Patterns/Application/Repository/README.md), and [Unit of Work](../src/DesignPatterns.Console/Patterns/Application/UnitOfWork/README.md).
 2. Shape queries with [Specification](../src/DesignPatterns.Console/Patterns/Application/Specification/README.md), separate reads and writes in [CQRS](../src/DesignPatterns.Console/Patterns/Application/CQRS/README.md), then trace invalidation in [Cache-Aside](../src/DesignPatterns.Console/Patterns/Application/CacheAside/README.md).
 3. Observe which failures lead to [Retry](../src/DesignPatterns.Console/Patterns/Resilience/Retry/README.md), when a [Circuit Breaker](../src/DesignPatterns.Console/Patterns/Resilience/CircuitBreaker/README.md) blocks calls, and how [Publisher-Subscriber](../src/DesignPatterns.Console/Patterns/Integration/PublisherSubscriber/README.md) routes events by topic.
+4. Give a shipping quote a deadline in [Timeout](../src/DesignPatterns.Console/Patterns/Resilience/Timeout/README.md), then fill one service's capacity and watch the other keep working in [Bulkhead](../src/DesignPatterns.Console/Patterns/Resilience/Bulkhead/README.md).
+5. Trace a repeated event from [Transactional Outbox](../src/DesignPatterns.Console/Patterns/Integration/TransactionalOutbox/README.md) to the kind of deduplication shown in [Transactional Inbox](../src/DesignPatterns.Console/Patterns/Integration/TransactionalInbox/README.md). Run each example independently and compare where it commits the message ID.
+6. Run [Saga](../src/DesignPatterns.Console/Patterns/Integration/Saga/README.md) and predict the final checkout state when payment succeeds but confirmation and the refund fail.
 
 [Repository home](../README.md) · [Learning path](../README.md#learning-path) · [Pattern index](PATTERN_INDEX.md) · [Documentation](README.md)

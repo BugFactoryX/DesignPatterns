@@ -1,6 +1,6 @@
 namespace DesignPatterns.Console.Patterns.Creational.AbstractFactory;
 
-public sealed class AbstractFactoryExample : IPatternExample
+public sealed class AbstractFactoryExample : ISynchronousPatternExample
 {
     public string Name => "Abstract Factory";
 

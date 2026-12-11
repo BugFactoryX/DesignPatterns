@@ -1,6 +1,6 @@
 namespace DesignPatterns.Console.Patterns.Application.SimpleFactory;
 
-public sealed class SimpleFactoryExample : IPatternExample
+public sealed class SimpleFactoryExample : ISynchronousPatternExample
 {
     public string Name => "Simple Factory";
 

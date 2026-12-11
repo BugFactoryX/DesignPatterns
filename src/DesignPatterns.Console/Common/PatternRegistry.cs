@@ -37,7 +37,12 @@ public sealed class PatternRegistry
             new CacheAsideExample(),
             new RetryExample(),
             new CircuitBreakerExample(),
-            new PublisherSubscriberExample()
+            new TimeoutExample(),
+            new BulkheadExample(),
+            new PublisherSubscriberExample(),
+            new TransactionalOutboxExample(),
+            new TransactionalInboxExample(),
+            new SagaExample()
         ])
     {
     }

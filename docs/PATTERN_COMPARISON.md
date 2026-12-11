@@ -96,10 +96,40 @@ A singleton can defer initialization but makes dependencies harder to see when c
 - [Retry] can repeat an eligible failure within a fixed attempt limit.
 - [Circuit Breaker] pauses calls after repeated failures and probes for recovery after a cooldown.
 
+Retry helps a request recover from a brief fault. A breaker protects subsequent requests when failures persist.
+
+## Retry vs. Timeout
+
+- [Retry] controls whether another eligible attempt is made.
+- [Timeout] controls how long a caller waits for a response.
+
+If a quote request retries, share an end-to-end time budget across its attempts. A timed-out request may still complete, so repeating work requires a safe retry policy.
+
+## Bulkhead vs. Circuit Breaker
+
+- [Bulkhead] limits how many operations each group can have in flight. A full lane can reject new work even when its service is healthy.
+- [Circuit Breaker] blocks calls when observed failures make a dependency unlikely to respond successfully. A probe checks recovery.
+
+Inventory can reach its capacity without consuming billing's slots. A breaker helps if inventory requests begin failing repeatedly.
+
 ## Observer vs. Publisher-Subscriber
 
-- Observer puts subscriptions on the subject that reports its changes.
+- [Observer] puts subscriptions on the subject that reports its changes.
 - [Publisher-Subscriber] puts subscriptions on a broker that routes a message by topic.
+
+## Transactional Outbox vs. Transactional Inbox
+
+- [Transactional Outbox] commits a producer's business update with the outgoing event. The relay can publish that event again after a failure.
+- [Transactional Inbox] commits a consumer's business update with the incoming message ID. A redelivery with that ID leaves the local state as it is.
+
+Together they address two different failure points in the trip from an order being placed to a warehouse reserving stock.
+
+## Saga vs. Unit of Work
+
+- [Saga] coordinates separately committed business steps and calls compensating actions if a later step fails.
+- [Unit of Work] collects changes for one commit inside a transactional boundary.
+
+Save related records in one store with a Unit of Work. Reach an outcome across independently owned ordering, inventory, and payment services with a Saga when suitable compensation exists.
 
 ## Try a choice
 
@@ -130,4 +160,9 @@ You can read this guide from **Compare Patterns** in the main menu. The terminal
 [Unit of Work]: ../src/DesignPatterns.Console/Patterns/Application/UnitOfWork/README.md
 [Retry]: ../src/DesignPatterns.Console/Patterns/Resilience/Retry/README.md
 [Circuit Breaker]: ../src/DesignPatterns.Console/Patterns/Resilience/CircuitBreaker/README.md
+[Timeout]: ../src/DesignPatterns.Console/Patterns/Resilience/Timeout/README.md
+[Bulkhead]: ../src/DesignPatterns.Console/Patterns/Resilience/Bulkhead/README.md
 [Publisher-Subscriber]: ../src/DesignPatterns.Console/Patterns/Integration/PublisherSubscriber/README.md
+[Transactional Outbox]: ../src/DesignPatterns.Console/Patterns/Integration/TransactionalOutbox/README.md
+[Transactional Inbox]: ../src/DesignPatterns.Console/Patterns/Integration/TransactionalInbox/README.md
+[Saga]: ../src/DesignPatterns.Console/Patterns/Integration/Saga/README.md

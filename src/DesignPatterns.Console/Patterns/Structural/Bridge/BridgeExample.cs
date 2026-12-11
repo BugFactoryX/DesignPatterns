@@ -1,6 +1,6 @@
 namespace DesignPatterns.Console.Patterns.Structural.Bridge;
 
-public sealed class BridgeExample : IPatternExample
+public sealed class BridgeExample : ISynchronousPatternExample
 {
     public string Name => "Bridge";
 

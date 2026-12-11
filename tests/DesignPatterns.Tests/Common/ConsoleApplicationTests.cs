@@ -24,13 +24,13 @@ public sealed class ConsoleApplicationTests
     [Theory]
     [InlineData("--help", "--run-all")]
     [InlineData("--list", "Demo Example")]
-    public void InformationalCommandsReturnSuccess(string option, string expectedText)
+    public async Task InformationalCommandsReturnSuccessAsync(string option, string expectedText)
     {
         using var output = new StringWriter();
         var example = new DemoExample("Demo Example", PatternCategory.Creational);
         var app = CreateApplication(output, example);
 
-        var exitCode = app.Run([option]);
+        var exitCode = await app.RunAsync([option], CancellationToken.None);
 
         Assert.Equal(0, exitCode);
         Assert.Contains(expectedText, output.ToString());
@@ -40,90 +40,109 @@ public sealed class ConsoleApplicationTests
     [Theory]
     [InlineData("--missing", "Invalid arguments")]
     [InlineData("--run", "Provide a pattern name")]
-    public void InvalidCommandsReturnAnArgumentError(string option, string expectedText)
+    public async Task InvalidCommandsReturnAnArgumentErrorAsync(string option, string expectedText)
     {
         using var output = new StringWriter();
         var app = CreateApplication(output);
 
-        var exitCode = app.Run([option]);
+        var exitCode = await app.RunAsync([option], CancellationToken.None);
 
         Assert.Equal(2, exitCode);
         Assert.Contains(expectedText, output.ToString());
     }
 
     [Fact]
-    public void RunFindsAMultiWordNameWithoutMatchingCase()
+    public async Task RunFindsAMultiWordNameWithoutMatchingCaseAsync()
     {
         using var output = new StringWriter();
         var example = new DemoExample("Demo Example", PatternCategory.Creational);
         var app = CreateApplication(output, example);
 
-        var exitCode = app.Run(["--run", "dEMO eXAMPLE"]);
+        var exitCode = await app.RunAsync(["--run", "dEMO eXAMPLE"], CancellationToken.None);
 
         Assert.Equal(0, exitCode);
         Assert.Equal(1, example.Runs);
     }
 
     [Fact]
-    public void UnknownPatternReturnsAnArgumentErrorAndDisplaysLiteralInput()
+    public async Task UnknownPatternReturnsAnArgumentErrorAndDisplaysLiteralInputAsync()
     {
         using var output = new StringWriter();
         var app = CreateApplication(output);
 
-        var exitCode = app.Run(["--run", "[unknown]"]);
+        var exitCode = await app.RunAsync(["--run", "[unknown]"], CancellationToken.None);
 
         Assert.Equal(2, exitCode);
         Assert.Contains("Unknown pattern '[unknown]'", output.ToString());
     }
 
     [Fact]
-    public void ExtraArgumentsAreRejected()
+    public async Task ExtraArgumentsAreRejectedAsync()
     {
         using var output = new StringWriter();
         var app = CreateApplication(output);
 
-        var exitCode = app.Run(["--list", "extra"]);
+        var exitCode = await app.RunAsync(["--list", "extra"], CancellationToken.None);
 
         Assert.Equal(2, exitCode);
         Assert.Contains("Invalid arguments", output.ToString());
     }
 
     [Fact]
-    public void NoArgumentsInARedirectedConsoleExplainHowToUseTheCli()
+    public async Task NoArgumentsInARedirectedConsoleExplainHowToUseTheCliAsync()
     {
         using var output = new StringWriter();
         var app = CreateApplication(output);
 
-        var exitCode = app.Run([]);
+        var exitCode = await app.RunAsync([], CancellationToken.None);
 
         Assert.Equal(2, exitCode);
         Assert.Contains("interactive terminal", output.ToString());
     }
 
     [Fact]
-    public void RunReportsAnExampleFailure()
+    public async Task RunReportsAnExampleFailureAsync()
     {
         using var output = new StringWriter();
         var example = new DemoExample("Broken", PatternCategory.Behavioral, fail: true);
         var app = CreateApplication(output, example);
 
-        var exitCode = app.Run(["--run", "Broken"]);
+        var exitCode = await app.RunAsync(["--run", "Broken"], CancellationToken.None);
 
         Assert.Equal(1, exitCode);
         Assert.Contains("Example failed: [demo failure]", output.ToString());
     }
 
+    [Fact]
+    public async Task RunAllPropagatesCallerCancellationWithoutRunningTheNextExampleAsync()
+    {
+        using var output = new StringWriter();
+        using var caller = new CancellationTokenSource();
+        var example = new CancellableExample();
+        var next = new DemoExample("Next", PatternCategory.Resilience);
+        var app = CreateApplication(output, example, next);
+        var run = app.RunAsync(["--run-all"], caller.Token);
+
+        await caller.CancelAsync();
+
+        var cancellation = await Assert.ThrowsAnyAsync<OperationCanceledException>(() => run);
+        Assert.Equal(caller.Token, cancellation.CancellationToken);
+        Assert.Equal(caller.Token, example.ObservedToken);
+        Assert.Equal(0, next.Runs);
+        Assert.DoesNotContain("Example failed:", output.ToString());
+    }
+
     [Theory]
     [InlineData(PatternCategory.Structural, "Structural")]
     [InlineData(PatternCategory.Resilience, "Resilience")]
-    public void RunAllContinuesAfterAFailureAndSummarizesActualResults(PatternCategory category, string label)
+    public async Task RunAllContinuesAfterAFailureAndSummarizesActualResultsAsync(PatternCategory category, string label)
     {
         using var output = new StringWriter();
         var broken = new DemoExample("Broken", category, fail: true);
         var working = new DemoExample("Working", category);
         var app = CreateApplication(output, broken, working);
 
-        var exitCode = app.Run(["--run-all"]);
+        var exitCode = await app.RunAsync(["--run-all"], CancellationToken.None);
 
         Assert.Equal(1, exitCode);
         Assert.Equal(1, broken.Runs);
@@ -139,7 +158,7 @@ public sealed class ConsoleApplicationTests
     [InlineData(1, 1)]
     [InlineData(2, 1)]
     [InlineData(3, 1)]
-    public void RunAllCountsEachOutcomeAndReturnsTheExpectedExitCode(int failureCount, int expectedExitCode)
+    public async Task RunAllCountsEachOutcomeAndReturnsTheExpectedExitCodeAsync(int failureCount, int expectedExitCode)
     {
         using var output = new StringWriter();
         var first = new DemoExample("First", PatternCategory.Creational, fail: failureCount >= 1);
@@ -147,7 +166,7 @@ public sealed class ConsoleApplicationTests
         var last = new DemoExample("Last", PatternCategory.Behavioral, fail: failureCount >= 3);
         var app = CreateApplication(output, first, second, last);
 
-        var exitCode = app.Run(["--run-all"]);
+        var exitCode = await app.RunAsync(["--run-all"], CancellationToken.None);
 
         Assert.Equal(expectedExitCode, exitCode);
         Assert.Equal(1, first.Runs);
@@ -163,14 +182,14 @@ public sealed class ConsoleApplicationTests
     }
 
     [Fact]
-    public void RunAllRetainsFailedResultsOutsideTheKnownCategoryRows()
+    public async Task RunAllRetainsFailedResultsOutsideTheKnownCategoryRowsAsync()
     {
         using var output = new StringWriter();
         var broken = new DemoExample("Uncategorized", UndefinedCategory, fail: true);
         var working = new DemoExample("Working", PatternCategory.Behavioral);
         var renderer = new PatternRenderer(CreateConsole(output));
 
-        var success = renderer.RunAll([broken, working]);
+        var success = await renderer.RunAllAsync([broken, working], CancellationToken.None);
 
         Assert.False(success);
         Assert.Equal(1, broken.Runs);
@@ -196,7 +215,7 @@ public sealed class ConsoleApplicationTests
 
     [Theory]
     [MemberData(nameof(RegisteredPatternNames))]
-    public void RunWritesTheDocumentedExampleToTheSuppliedConsole(string name)
+    public async Task RunWritesTheDocumentedExampleToTheSuppliedConsoleAsync(string name)
     {
         using var output = new StringWriter();
         var registry = new PatternRegistry();
@@ -204,7 +223,7 @@ public sealed class ConsoleApplicationTests
         Assert.NotNull(example);
         var folder = example.GetType().Name[..^ExampleSuffix.Length];
         var guidePath = Path.Combine(AppContext.BaseDirectory, "Patterns", example.Category.ToString(), folder, "README.md");
-        var guide = File.ReadAllText(guidePath).ReplaceLineEndings("\n");
+        var guide = (await File.ReadAllTextAsync(guidePath)).ReplaceLineEndings("\n");
         var heading = guide.IndexOf(ExpectedOutputStart, StringComparison.Ordinal);
         Assert.True(heading >= 0);
         var outputStart = heading + ExpectedOutputStart.Length;
@@ -213,7 +232,7 @@ public sealed class ConsoleApplicationTests
         var expected = guide[outputStart..outputEnd];
         var app = new ConsoleApplication(registry, CreateConsole(output));
 
-        var exitCode = app.Run(["--run", name]);
+        var exitCode = await app.RunAsync(["--run", name], CancellationToken.None);
 
         Assert.Equal(0, exitCode);
         Assert.Contains(expected, output.ToString().ReplaceLineEndings("\n"));
@@ -241,7 +260,26 @@ public sealed class ConsoleApplicationTests
         return console;
     }
 
-    private sealed class DemoExample(string name, PatternCategory category, bool fail = false) : IPatternExample
+    private sealed class CancellableExample : IPatternExample
+    {
+        public string Name => "Cancellable";
+
+        public string Description => "Verifies caller cancellation.";
+
+        public string Scenario => "Controlled cancellation";
+
+        public PatternCategory Category => PatternCategory.Resilience;
+
+        public CancellationToken ObservedToken { get; private set; }
+
+        public Task RunAsync(Action<string> writeLine, CancellationToken cancellationToken)
+        {
+            ObservedToken = cancellationToken;
+            return Task.Delay(System.Threading.Timeout.InfiniteTimeSpan, cancellationToken);
+        }
+    }
+
+    private sealed class DemoExample(string name, PatternCategory category, bool fail = false) : ISynchronousPatternExample
     {
         public string Name { get; } = name;
 

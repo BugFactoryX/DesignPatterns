@@ -1,6 +1,6 @@
 namespace DesignPatterns.Console.Patterns.Structural.Decorator;
 
-public sealed class DecoratorExample : IPatternExample
+public sealed class DecoratorExample : ISynchronousPatternExample
 {
     public string Name => "Decorator";
 

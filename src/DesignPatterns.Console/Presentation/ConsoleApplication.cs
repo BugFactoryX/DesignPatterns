@@ -9,21 +9,23 @@ public sealed class ConsoleApplication(PatternRegistry registry, IAnsiConsole co
 
     private readonly PatternRenderer _renderer = new(console);
 
-    public int Run(string[] args)
+    public async Task<int> RunAsync(string[] args, CancellationToken cancellationToken)
     {
+        cancellationToken.ThrowIfCancellationRequested();
         switch (args)
         {
             case []:
-                return (int)RunInteractive();
+                return (int)await RunInteractiveAsync(cancellationToken);
             case [ListOption]:
                 _renderer.List(registry.All);
                 return (int)ExitCode.Success;
             case [RunOption, var name]:
-                return (int)RunPattern(name);
+                return (int)await RunPatternAsync(name, cancellationToken);
             case [RunOption]:
                 return (int)InvalidArguments($"Provide a pattern name after {RunOption}. Use {ListOption} to see the available names.");
             case [RunAllOption]:
-                return (int)(_renderer.RunAll(registry.All) ? ExitCode.Success : ExitCode.ExampleFailed);
+                return (int)(await _renderer.RunAllAsync(registry.All, cancellationToken)
+                    ? ExitCode.Success : ExitCode.ExampleFailed);
             case [HelpOption]:
                 ShowHelp();
                 return (int)ExitCode.Success;
@@ -32,7 +34,7 @@ public sealed class ConsoleApplication(PatternRegistry registry, IAnsiConsole co
         }
     }
 
-    private ExitCode RunInteractive()
+    private async Task<ExitCode> RunInteractiveAsync(CancellationToken cancellationToken)
     {
         var terminal = console.Profile.Capabilities;
         if (!terminal.Interactive || !terminal.Ansi)
@@ -40,11 +42,11 @@ public sealed class ConsoleApplication(PatternRegistry registry, IAnsiConsole co
             return InvalidArguments($"An interactive terminal with ANSI support is required for the menu. Use {HelpOption} for CLI commands.");
         }
 
-        new MainMenu(registry, console, _renderer).Run();
+        await new MainMenu(registry, console, _renderer).RunAsync(cancellationToken);
         return ExitCode.Success;
     }
 
-    private ExitCode RunPattern(string name)
+    private async Task<ExitCode> RunPatternAsync(string name, CancellationToken cancellationToken)
     {
         var example = registry.Find(name.Trim());
         if (example is null)
@@ -52,7 +54,7 @@ public sealed class ConsoleApplication(PatternRegistry registry, IAnsiConsole co
             return InvalidArguments($"Unknown pattern '{name}'. Use {ListOption} to see the available names.");
         }
 
-        return _renderer.Run(example) ? ExitCode.Success : ExitCode.ExampleFailed;
+        return await _renderer.RunAsync(example, cancellationToken) ? ExitCode.Success : ExitCode.ExampleFailed;
     }
 
     private void ShowHelp()

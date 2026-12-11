@@ -11,7 +11,7 @@ The executable owns startup, presentation, and examples. The test project refere
 ```mermaid
 flowchart TD
     Program["Program.cs"] --> Registry["PatternRegistry"]
-    Program --> Application["ConsoleApplication.Run"]
+    Program --> Application["ConsoleApplication.RunAsync"]
     Program --> Console["IAnsiConsole"]
     Registry --> Example["IPatternExample catalog"]
     Application --> Mode{"Arguments present?"}
@@ -25,7 +25,7 @@ flowchart TD
     CLI -->|List or run| Renderer
     Application --> Console
     Renderer --> Console
-    Renderer -->|Run with a line writer| Example
+    Renderer -->|Await with a line writer and caller token| Example
     Renderer --> Docs["Markdown in application output"]
     Example --> Domain["Local pattern types"]
 ```
@@ -39,7 +39,9 @@ flowchart TD
 
 The registry constructs one runner per pattern explicitly. Its read-only list is the order for browsing and run-all. It filters by category and searches display names case-insensitively. It rejects duplicate names and undefined categories during construction. The menu and CLI share the same registry instance. [PatternRegistry](../src/DesignPatterns.Console/Common/PatternRegistry.cs)
 
-Each runner provides scenario metadata, assembles new objects for the demonstration, and writes plain-text lines through the supplied `Action<string>` delegate. The entry point and presentation code own the Spectre.Console dependency. Domain types use ordinary C# and can be tested independently. [IPatternExample](../src/DesignPatterns.Console/Common/IPatternExample.cs)
+Each runner provides scenario metadata, assembles new objects for the demonstration, and writes plain-text lines through the supplied `Action<string>` delegate. The renderer awaits `RunAsync` and passes the caller's token through menus, guide reads, and example execution. Timeout and Bulkhead await the work they coordinate. Synchronous examples use the same contract through a default implementation that checks cancellation before calling their existing `Run`. The top-level CLI relies on normal terminal process interruption. [IPatternExample](../src/DesignPatterns.Console/Common/IPatternExample.cs) · [ISynchronousPatternExample](../src/DesignPatterns.Console/Common/ISynchronousPatternExample.cs)
+
+The entry point and presentation own the Spectre.Console dependency. Each of the 38 pattern lessons assembles its own collaborators. Integration examples illustrate delivery and compensation within one process. [Integration patterns](../src/DesignPatterns.Console/Patterns/Integration/README.md)
 
 The [project file](../src/DesignPatterns.Console/DesignPatterns.Console.csproj) copies guides into both build and publish output. The renderer forms the folder name with invariant title casing and removes spaces and hyphens. Chain of Responsibility uses `ChainOfResponsibility`, Cache-Aside uses `CacheAside`, and CQRS retains its uppercase name. It uses the category and the application output directory to find the guide, and reads the shared comparisons from `Docs/PATTERN_COMPARISON.md`.
 

@@ -1,6 +1,6 @@
 namespace DesignPatterns.Console.Patterns.Behavioral.State;
 
-public sealed class StateExample : IPatternExample
+public sealed class StateExample : ISynchronousPatternExample
 {
     public string Name => "State";
 

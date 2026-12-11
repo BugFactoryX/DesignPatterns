@@ -1,6 +1,6 @@
 namespace DesignPatterns.Console.Patterns.Structural.Adapter;
 
-public sealed class AdapterExample : IPatternExample
+public sealed class AdapterExample : ISynchronousPatternExample
 {
     public string Name => "Adapter";
 

@@ -1,6 +1,6 @@
 namespace DesignPatterns.Console.Patterns.Resilience.Retry;
 
-public sealed class RetryExample : IPatternExample
+public sealed class RetryExample : ISynchronousPatternExample
 {
     public string Name => "Retry";
 

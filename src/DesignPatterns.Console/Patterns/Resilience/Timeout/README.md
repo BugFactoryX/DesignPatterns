@@ -1,0 +1,128 @@
+# Timeout
+
+## Pattern Overview
+
+A customer can wait a few seconds for a shipping quote. Once that budget runs out, checkout can continue with an estimate and still account for a quote that arrives later.
+
+**Category** [Resilience](../README.md)
+
+## Difficulty
+
+🟡 **Intermediate**. Follow a task and two sources of cancellation.
+
+## Intent
+
+Bound how long the caller waits for an operation. Pass the same time budget to work that supports cooperative cancellation.
+
+## The Problem
+
+If the carrier takes a minute to respond, a checkout that awaits it directly can keep the customer on a loading screen for that minute. A customer who leaves checkout should also be able to cancel the request.
+
+## Without the Pattern
+
+Await the quote task and show its price. This is straightforward for predictable work. A slow or stalled carrier can keep the wait open indefinitely unless the caller or transport already enforces a deadline.
+
+## With the Pattern
+
+`RequestDeadline` starts a single native timer using a `TimeProvider`. It links deadline cancellation with the caller's token and supplies the resulting `RequestToken` to the operation. `Task.WaitAsync` also uses that token so the caller can stop waiting even when the carrier ignores it. The wait reports caller cancellation with the caller's token, reports an elapsed deadline as `TimeoutException`, and preserves unrelated operation failures. [Task.WaitAsync](https://learn.microsoft.com/en-us/dotnet/api/system.threading.tasks.task-1.waitasync?view=net-10.0)
+
+```csharp
+var clock = new ManualDeadlineClock();
+var limit = TimeSpan.FromSeconds(5);
+using var deadline = new RequestDeadline(limit, clock, callerToken);
+var response = new TaskCompletionSource<decimal>(TaskCreationOptions.RunContinuationsAsynchronously);
+var wait = deadline.WaitAsync(response.Task);
+clock.Advance(limit);
+try
+{
+    writeLine($"Quote: {await wait} EUR.");
+}
+catch (TimeoutException)
+{
+    writeLine("Deadline elapsed.");
+}
+finally
+{
+    response.SetResult(31m);
+    writeLine($"Service result: {await response.Task} EUR.");
+}
+```
+
+The snippet models a quote service that ignores cancellation. A cooperative service takes `deadline.RequestToken` when the request starts. The runner completes and observes the original task after observing the timeout.
+
+## UML Class Diagram
+
+```mermaid
+classDiagram
+    TimeoutExample ..> ManualDeadlineClock : advances
+    TimeoutExample ..> RequestDeadline : owns for a request
+    RequestDeadline --> CancellationTokenSource : owns and disposes
+    RequestDeadline ..> TimeProvider : uses
+    TimeProvider <|-- ManualDeadlineClock
+    ManualDeadlineClock *-- DeadlineTimer : schedules
+    ITimer <|.. DeadlineTimer
+```
+
+## File-by-File Explanation
+
+| File | Responsibility |
+| --- | --- |
+| [TimeoutExample.cs](TimeoutExample.cs) | Runs on-time, late, and caller-cancelled quote requests. It observes the late service result. |
+| [RequestDeadline.cs](RequestDeadline.cs) | Owns the deadline and linked cancellation sources and classifies cancellation of the wait. |
+| [ManualDeadlineClock.cs](ManualDeadlineClock.cs) | Schedules one controlled, one-shot timer and advances only when asked. |
+
+## Step-by-Step Execution
+
+1. Return a 24 EUR quote before the five-second deadline.
+2. Start a second quote that ignores the request token. Advance the clock by five seconds and observe the timeout.
+3. Finish the second quote and await the original task. The result is late even though the operation eventually completed.
+4. Start a cooperative quote, cancel it from the caller, and observe cancellation before the clock advances.
+
+```bash
+dotnet run --project src/DesignPatterns.Console -c Release --no-build -- --run Timeout
+```
+
+## Expected Output
+
+```text
+Scenario: Waiting for a shipping quote
+On-time quote: 24.00 EUR.
+Deadline elapsed. The caller stopped waiting.
+Uncooperative service still pending: True
+Late service result observed: 31.00 EUR.
+Caller cancellation was reported separately from timeout.
+Cooperative service cancelled: True
+```
+
+## Unit Tests Explained
+
+The tests place the response just before expiry, expire a pending wait without finishing the original task, cancel from the caller, and verify that independent service faults and cancellation keep their identity. They also check timer disposal and reject nonpositive limits. [TimeoutTests.cs](../../../../../tests/DesignPatterns.Tests/Resilience/TimeoutTests.cs)
+
+## Advantages and Disadvantages
+
+| Advantage | Trade-off |
+| --- | --- |
+| The caller can move on after a defined response budget. | The service may finish or apply a side effect later. The original task still needs an owner to observe its result or failure. |
+| Deadline and caller cancellation can lead to different responses. | Several independent timers can produce confusing outcomes. A caller that retries needs one coordinated budget. |
+
+## When to Use
+
+Use a deadline when the caller can recover, show a fallback, or report a clear failure after a remote or long-running request takes too long.
+
+## When Not to Use
+
+Use the existing coordinated deadline when the caller or transport already enforces the end-to-end budget. Adding timers around short local work can complicate the code without improving responsiveness.
+
+## Simulation and Production
+
+This simulation moves a one-shot clock from one call site and creates the quote tasks in memory. A real request can use `TimeProvider.System` and pass the linked token to network I/O. If the operation ignores cancellation, the deadline only ends the wait, so its owner still needs a way to observe completion or failure. A cancelled wait can leave the outcome of a remote write uncertain.
+
+## Practical Exercise
+
+In the late-response scenario, advance the clock one tick less than the limit, complete the quote, and await it. Predict what changes if you advance by the full limit before completing it.
+
+## Related Patterns
+
+[Retry](../Retry/README.md) decides whether another attempt is appropriate. [Bulkhead](../Bulkhead/README.md) limits how many requests use one group's capacity. Compare [Retry and Timeout](../../../../../docs/PATTERN_COMPARISON.md#retry-vs-timeout).
+
+[Back to Resilience](../README.md) · [Pattern index](../../../../../docs/PATTERN_INDEX.md) · [Learning guide](../../../../../docs/LEARNING_GUIDE.md)

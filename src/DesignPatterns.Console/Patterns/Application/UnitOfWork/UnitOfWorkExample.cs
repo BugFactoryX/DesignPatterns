@@ -1,6 +1,6 @@
 namespace DesignPatterns.Console.Patterns.Application.UnitOfWork;
 
-public sealed class UnitOfWorkExample : IPatternExample
+public sealed class UnitOfWorkExample : ISynchronousPatternExample
 {
     public string Name => "Unit of Work";
 
