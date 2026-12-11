@@ -1,0 +1,35 @@
+global using System;
+global using System.Collections;
+global using System.Collections.Generic;
+global using System.Globalization;
+global using System.IO;
+global using System.Linq;
+global using System.Threading;
+
+global using DesignPatterns.Console.Common;
+global using DesignPatterns.Console.Patterns.Behavioral.ChainOfResponsibility;
+global using DesignPatterns.Console.Patterns.Behavioral.Command;
+global using DesignPatterns.Console.Patterns.Behavioral.Interpreter;
+global using DesignPatterns.Console.Patterns.Behavioral.Iterator;
+global using DesignPatterns.Console.Patterns.Behavioral.Mediator;
+global using DesignPatterns.Console.Patterns.Behavioral.Memento;
+global using DesignPatterns.Console.Patterns.Behavioral.Observer;
+global using DesignPatterns.Console.Patterns.Behavioral.State;
+global using DesignPatterns.Console.Patterns.Behavioral.Strategy;
+global using DesignPatterns.Console.Patterns.Behavioral.TemplateMethod;
+global using DesignPatterns.Console.Patterns.Behavioral.Visitor;
+global using DesignPatterns.Console.Patterns.Creational.AbstractFactory;
+global using DesignPatterns.Console.Patterns.Creational.Builder;
+global using DesignPatterns.Console.Patterns.Creational.FactoryMethod;
+global using DesignPatterns.Console.Patterns.Creational.Prototype;
+global using DesignPatterns.Console.Patterns.Creational.Singleton;
+global using DesignPatterns.Console.Patterns.Structural.Adapter;
+global using DesignPatterns.Console.Patterns.Structural.Bridge;
+global using DesignPatterns.Console.Patterns.Structural.Composite;
+global using DesignPatterns.Console.Patterns.Structural.Decorator;
+global using DesignPatterns.Console.Patterns.Structural.Facade;
+global using DesignPatterns.Console.Patterns.Structural.Flyweight;
+global using DesignPatterns.Console.Patterns.Structural.Proxy;
+global using DesignPatterns.Console.Presentation;
+
+global using Spectre.Console;
