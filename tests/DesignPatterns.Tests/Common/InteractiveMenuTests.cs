@@ -1,0 +1,194 @@
+namespace DesignPatterns.Tests.Common;
+
+public sealed class InteractiveMenuTests
+{
+    private const int BehavioralCategory = 2;
+    private const int AllPatterns = 3;
+    private const int ComparePatterns = 4;
+    private const int RunAllExamples = 5;
+    private const int About = 6;
+    private const int Exit = 7;
+
+    private const int FirstPattern = 0;
+    private const int RunExample = 0;
+    private const int ViewDocumentation = 1;
+    private const int BackToList = 2;
+    private const int BackToMainFromPattern = 3;
+
+    [Theory]
+    [InlineData("Strategy")]
+    [InlineData("Chain of Responsibility")]
+    public void CategoryMenuDisplaysTheLiteralGuideAndReturnsThroughBothMenuLevels(string patternName)
+    {
+        using var output = new StringWriter();
+        var registry = new PatternRegistry();
+        var behavioral = registry.GetByCategory(PatternCategory.Behavioral);
+        var patternIndex = Enumerable.Range(0, behavioral.Count).First(index => behavioral[index].Name == patternName);
+        var backToMainFromList = behavioral.Count;
+        var console = CreateConsole(output,
+            BehavioralCategory, patternIndex, ViewDocumentation, BackToList, backToMainFromList, Exit);
+
+        var exitCode = new ConsoleApplication(registry, console).Run([]);
+
+        var screen = output.ToString();
+        Assert.Equal(0, exitCode);
+        Assert.Contains("Behavioral Patterns (11)", screen);
+        Assert.Contains($"# {patternName}", screen);
+        Assert.Contains("## Without the Pattern", screen);
+        Assert.Contains("[Behavioral](../README.md)", screen);
+        Assert.Contains("Back to Category", screen);
+        Assert.Contains("Back to Main Menu", screen);
+    }
+
+    [Fact]
+    public void AllPatternsMenuCanRepeatAnExampleAndOpenComparisonAndAbout()
+    {
+        using var output = new StringWriter();
+        var example = new CountingExample();
+        var registry = new PatternRegistry([example]);
+        var console = CreateConsole(output,
+            AllPatterns, FirstPattern, RunExample, RunExample, BackToList, FirstPattern,
+            BackToMainFromPattern, ComparePatterns, RunAllExamples, About, Exit);
+
+        var exitCode = new ConsoleApplication(registry, console).Run([]);
+
+        var screen = output.ToString();
+        Assert.Equal(0, exitCode);
+        Assert.Equal(3, example.ExecutionCount);
+        Assert.Contains("All Design Patterns (1)", screen);
+        Assert.Contains("## Factory Method vs. Abstract Factory", screen);
+        Assert.Contains("Execution Summary", screen);
+        Assert.Contains("https://github.com/IgorUnix07/DesignPatterns", screen);
+    }
+
+    [Fact]
+    public void InteractiveMenusDisplayFailuresAndStillAllowExit()
+    {
+        using var output = new StringWriter();
+        var example = new CountingExample(fail: true);
+        var registry = new PatternRegistry([example]);
+        var console = CreateConsole(output,
+            AllPatterns, FirstPattern, RunExample, BackToMainFromPattern, RunAllExamples, Exit);
+
+        var exitCode = new ConsoleApplication(registry, console).Run([]);
+
+        var screen = output.ToString();
+        Assert.Equal(0, exitCode);
+        Assert.Equal(2, example.ExecutionCount);
+        Assert.Contains("last run failed", screen);
+        Assert.Contains("One or more examples failed.", screen);
+    }
+
+    [Fact]
+    public void InteractiveRunWritesTheRealExampleToTheSuppliedConsole()
+    {
+        using var output = new StringWriter();
+        var console = CreateConsole(output,
+            AllPatterns, FirstPattern, RunExample, BackToMainFromPattern, Exit);
+        var application = new ConsoleApplication(new PatternRegistry(), console);
+
+        var exitCode = application.Run([]);
+
+        Assert.Equal(0, exitCode);
+        var screen = output.ToString();
+        Assert.Contains("Windows button | Windows checkbox", screen);
+        Assert.Contains("macOS button | macOS checkbox", screen);
+    }
+
+    [Fact]
+    public void TerminalWithoutAnsiSupportGetsCliUsageInsteadOfAPrompt()
+    {
+        using var output = new StringWriter();
+        var console = AnsiConsole.Create(new AnsiConsoleSettings
+        {
+            Ansi = AnsiSupport.No,
+            Interactive = InteractionSupport.Yes,
+            Out = new AnsiConsoleOutput(output)
+        });
+        var application = new ConsoleApplication(new PatternRegistry(), console);
+
+        var exitCode = application.Run([]);
+
+        Assert.Equal(2, exitCode);
+        Assert.Contains("with ANSI support", output.ToString());
+    }
+
+    private static IAnsiConsole CreateConsole(StringWriter output, params int[] choices)
+    {
+        var console = AnsiConsole.Create(new AnsiConsoleSettings
+        {
+            Ansi = AnsiSupport.Yes,
+            Interactive = InteractionSupport.Yes,
+            Out = new AnsiConsoleOutput(output)
+        });
+        console.Profile.Width = 120;
+        console.Profile.Height = 40;
+
+        var keys = choices.SelectMany(index => Enumerable.Repeat(ConsoleKey.DownArrow, index).Append(ConsoleKey.Enter));
+        return new ConsoleWithKeys(console, new KeyInput(keys));
+    }
+
+    private sealed class ConsoleWithKeys(IAnsiConsole console, IAnsiConsoleInput input) : IAnsiConsole
+    {
+        public Profile Profile => console.Profile;
+
+        public IAnsiConsoleCursor Cursor => console.Cursor;
+
+        public IAnsiConsoleInput Input => input;
+
+        public IExclusivityMode ExclusivityMode => console.ExclusivityMode;
+
+        public RenderPipeline Pipeline => console.Pipeline;
+
+        public void Clear(bool home) => console.Clear(home);
+
+        public void Write(IRenderable renderable) => console.Write(renderable);
+
+        public void WriteAnsi(Action<AnsiWriter> write) => console.WriteAnsi(write);
+    }
+
+    private sealed class KeyInput(IEnumerable<ConsoleKey> keys) : IAnsiConsoleInput
+    {
+        private readonly Queue<ConsoleKey> _keys = new(keys);
+
+        public bool IsKeyAvailable() => _keys.Count > 0;
+
+        public ConsoleKeyInfo? ReadKey(bool intercept)
+        {
+            if (!_keys.TryDequeue(out var key))
+            {
+                throw new InvalidOperationException("The menu requested more keys than the test supplied.");
+            }
+
+            return new ConsoleKeyInfo('\0', key, false, false, false);
+        }
+
+        public Task<ConsoleKeyInfo?> ReadKeyAsync(bool intercept, CancellationToken cancellationToken)
+        {
+            cancellationToken.ThrowIfCancellationRequested();
+            return Task.FromResult(ReadKey(intercept));
+        }
+    }
+
+    private sealed class CountingExample(bool fail = false) : IPatternExample
+    {
+        public string Name => "Counting Example";
+
+        public string Description => "Counts each invocation.";
+
+        public string Scenario => "Controlled example execution";
+
+        public PatternCategory Category => PatternCategory.Creational;
+
+        public int ExecutionCount { get; private set; }
+
+        public void Run(Action<string> writeLine)
+        {
+            ExecutionCount++;
+            if (fail)
+            {
+                throw new InvalidOperationException("The scripted example failed.");
+            }
+        }
+    }
+}

@@ -1,0 +1,34 @@
+namespace DesignPatterns.Console.Patterns.Behavioral.Strategy;
+
+public sealed class StrategyExample : IPatternExample
+{
+    public string Name => "Strategy";
+
+    public string Description => "Selects interchangeable payment algorithms behind a common contract.";
+
+    public PatternCategory Category => PatternCategory.Behavioral;
+
+    public string Scenario => "Payment processing";
+
+    public void Run(Action<string> writeLine)
+    {
+        var context = new PaymentContext(new CreditCardPayment());
+        PrintReceipt(context.Pay(100m));
+
+        writeLine("Changing strategy...");
+        context.SetStrategy(new PayPalPayment());
+        PrintReceipt(context.Pay(100m));
+
+        writeLine("Changing strategy...");
+        context.SetStrategy(new BankTransferPayment());
+        PrintReceipt(context.Pay(100m));
+
+        void PrintReceipt(PaymentReceipt receipt)
+        {
+            writeLine($"Payment strategy: {receipt.Method}");
+            writeLine(FormattableString.Invariant($"Amount: {receipt.Amount:0.00} EUR"));
+            writeLine(FormattableString.Invariant($"Fee: {receipt.Fee:0.00} EUR"));
+            writeLine(FormattableString.Invariant($"Total charged (simulated): {receipt.Total:0.00} EUR"));
+        }
+    }
+}

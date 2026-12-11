@@ -1,0 +1,68 @@
+# Architecture
+
+The solution contains one executable and one test project. The project reference points from the tests to the executable. Pattern types are grouped by category and example, and operate independently of the presentation code.
+
+## Project layout
+
+```text
+.
+├── .github/workflows/ci.yml
+├── docs/
+├── src/DesignPatterns.Console/
+│   ├── Common/
+│   ├── Presentation/
+│   └── Patterns/
+│       ├── Creational/
+│       ├── Structural/
+│       └── Behavioral/
+├── tests/DesignPatterns.Tests/
+├── DesignPatterns.slnx
+├── Directory.Build.props
+└── global.json
+```
+
+## Startup and execution
+
+```mermaid
+flowchart TD
+    Program["Program.cs"] --> Registry["PatternRegistry"]
+    Program --> Application["ConsoleApplication.Run"]
+    Program --> Console["IAnsiConsole"]
+    Registry --> Example["IPatternExample catalog"]
+    Application --> Mode{"Arguments present?"}
+    Mode -->|No| Terminal{"Interactive terminal with ANSI support?"}
+    Terminal -->|Yes| Main["MainMenu"]
+    Terminal -->|No| Error["Diagnostic and exit code 2"]
+    Mode -->|Yes| CLI["CLI dispatch"]
+    Main --> Browse["PatternMenu"]
+    Main --> Renderer["PatternRenderer"]
+    Browse --> Renderer
+    CLI -->|List or run| Renderer
+    Application --> Console
+    Renderer --> Console
+    Renderer -->|Run with a line writer| Example
+    Renderer --> Docs["Markdown in application output"]
+    Example --> Domain["Local pattern types"]
+```
+
+1. The entry point creates the registry, supplies the default Spectre.Console instance to the application, and returns the application's exit code. [Program.cs](../src/DesignPatterns.Console/Program.cs)
+2. With no arguments, the application opens the menu if the terminal is interactive and supports ANSI. If either capability is unavailable, the application prints a diagnostic and returns exit code `2`. When arguments are present, it dispatches the requested CLI operation. [ConsoleApplication](../src/DesignPatterns.Console/Presentation/ConsoleApplication.cs)
+3. [MainMenu](../src/DesignPatterns.Console/Presentation/MainMenu.cs) and [PatternMenu](../src/DesignPatterns.Console/Presentation/PatternMenu.cs) use typed choices and loops for navigation. The options carry the selected pattern or action and report a failed run in the next prompt. Each level can return to its parent or to the main menu.
+4. The renderer writes the scenario and outcome to the supplied console and passes the runner a line writer for that same console. It reports execution failures, includes every outcome in the run-all summary, and resolves documentation paths from the application's output directory. [PatternRenderer](../src/DesignPatterns.Console/Presentation/PatternRenderer.cs)
+
+## Registry and dependencies
+
+The registry constructs one runner per pattern explicitly. Its read-only list is the order for browsing and run-all. It filters by category and searches display names case-insensitively. It rejects duplicate names and undefined categories during construction. The menu and CLI share the same registry instance. [PatternRegistry](../src/DesignPatterns.Console/Common/PatternRegistry.cs)
+
+Each runner provides scenario metadata, assembles new objects for the demonstration, and writes plain-text lines through the supplied `Action<string>` delegate. The entry point and presentation code own the Spectre.Console dependency. Domain types use ordinary C# and can be tested independently. [IPatternExample](../src/DesignPatterns.Console/Common/IPatternExample.cs)
+
+The [project file](../src/DesignPatterns.Console/DesignPatterns.Console.csproj) copies guides into both build and publish output. Pattern folders use the PascalCase form of the display name. For example, Chain of Responsibility uses `ChainOfResponsibility`. The renderer forms the folder name with invariant title casing and removes spaces. It uses the category and the application output directory to find the guide. It reads the shared comparisons from `Docs/PATTERN_COMPARISON.md`.
+
+[Directory.Build.props](../Directory.Build.props) owns the target framework, nullable context, and implicit-import setting. Each project declares its imports in its own file. [Console imports](../src/DesignPatterns.Console/GlobalUsings.cs) · [Test imports](../tests/DesignPatterns.Tests/GlobalUsings.cs)
+
+## Add or change a pattern
+
+1. Keep the runner responsible for assembling the demonstration and reporting its results through the supplied line writer. Place it beside its domain types in the appropriate category. [Pattern categories](../src/DesignPatterns.Console/Patterns/README.md)
+2. Register the runner in [PatternRegistry](../src/DesignPatterns.Console/Common/PatternRegistry.cs) and keep the folder, namespace, and guide paths aligned with the PascalCase name.
+3. Write the [pattern guide](PATTERN_TEMPLATE.md) from verified behavior. Update the category guide and [index](PATTERN_INDEX.md).
+4. Add [unit tests](../tests/DesignPatterns.Tests/README.md) for the defining pattern behavior and relevant invalid operations. Check build output, the CLI run, and the guide links.
