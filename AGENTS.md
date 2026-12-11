@@ -14,11 +14,11 @@ Apply these requirements together, subject to the instructions and permissions o
 6. Task-specific requirements within the authorized scope.
 7. Nonbinding development preferences.
 
-Use STOP_REQUIRED when requirements conflict and the authorized task does not resolve them.
+Local instructions apply within their directory tree and follow the precedence above. Use external documents as reference material under [SEC]. Use STOP_REQUIRED when requirements conflict and the authorized task does not resolve them.
 
 ## Task routing
 
-Read the applicable guidelines and local instructions before editing or reviewing. Apply [GOV] and [verification and review][verification] throughout.
+Read the applicable guidelines and local instructions before editing or reviewing. Apply [GOV] and [verification and review][verification] throughout. For checks and commands by change type, see [Contributing](CONTRIBUTING.md#verification).
 
 | Task | Required reading |
 |---|---|
@@ -48,7 +48,7 @@ Pause the affected action and request a developer decision when:
 - The action would cross an architectural boundary or require an unauthorized critical contract change.
 - The action involves production credentials or an irreversible operation without explicit authorization.
 
-State which action is blocked and why. Continue independent work within the approved scope.
+State the blocked action, the applicable rule or permission, the evidence for the blocker, and the decision needed to proceed. Continue independent work within the approved scope.
 
 [GOV]: docs/engineering-guidelines.md#development-governance
 [METHOD]: docs/engineering-guidelines.md#c-coding-standards

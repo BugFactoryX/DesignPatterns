@@ -1,28 +1,34 @@
 # State
 
-## Overview
+## Pattern Overview
 
 An order moves from pending to paid to shipped. A pending order can instead be cancelled.
 
-## Category
-
-[Behavioral](../README.md)
+**Category** [Behavioral](../README.md)
 
 ## Difficulty
 
-**Advanced**. Follow legal transitions and identify which state rejects each invalid action.
+🔴 **Advanced**. Follow legal transitions and identify which state rejects each invalid action.
+
+## Prerequisites
+
+Understand delegation through a shared object contract. Read Strategy first, then notice who chooses each behavior object in this example. [Refresh the relevant C# concept](../../../../../docs/LEARNING_GUIDE.md#interfaces-and-polymorphism).
 
 ## Intent
 
 Delegates order operations to objects that encode the current lifecycle state.
 
-## Problem
+## The Problem
 
 Each order operation has different rules depending on the lifecycle state. Repeating state checks in every operation spreads the transition rules.
 
+## Real-World Analogy
+
+A parcel can be waiting for payment, paid, or already shipped. The action available at the counter depends on the parcel's current stage, and some actions move it to the next stage.
+
 ## Without the Pattern
 
-A guarded setter works for a small lifecycle. Adding operations to the order adds separate branches over the same state list.
+A guarded setter works for a small lifecycle.
 
 ```csharp
 if (status != OrderStatus.Paid)
@@ -32,9 +38,22 @@ if (status != OrderStatus.Paid)
 status = OrderStatus.Shipped;
 ```
 
-## Solution
+## Why the Previous Solution Becomes a Problem
 
-Order delegates actions to its current OrderState. A concrete state returns the next state for operations it supports and inherits rejection for the others. The order changes state only when the operation returns successfully.
+A guarded setter is fine for a few statuses. Adding payment, shipping, and cancellation can scatter the same status decisions across multiple methods. One branch may allow an action that another branch assumes is forbidden.
+
+## With the Pattern
+
+`Order` delegates each request to its current `OrderState` and replaces that object with the returned state. Concrete states own the actions available in that stage.
+
+```csharp
+var order = new Order();
+order.Pay();
+order.Ship();
+var shipped = order.Status == OrderStatus.Shipped;
+```
+
+[Full runnable example](StateExample.cs)
 
 ## UML Class Diagram
 
@@ -66,10 +85,8 @@ classDiagram
 - [`Order`](Order.cs) is the context. It replaces its state after each legal action.
 - [`OrderState`](OrderState.cs) defines the action contract and default rejection.
 - [`PendingState`](PendingState.cs) allows paying or cancelling.
-- [`PaidState`](PaidState.cs) allows shipping.
-- [`ShippedState`](ShippedState.cs) is the terminal shipped state.
-- [`CancelledState`](CancelledState.cs) is the terminal cancelled state.
-- [`StateExample`](StateExample.cs) creates and runs the scenario.
+
+The runnable example connects the roles for this scenario. The file table covers every participating source file.
 
 ## Folder Structure
 
@@ -86,23 +103,41 @@ State/
 └── README.md
 ```
 
-## Implementation
+## File-by-File Explanation
 
-Call operations on the order. The current state determines the operation's outcome and next step.
+| File | Pattern role | Responsibility | Why it exists |
+| --- | --- | --- | --- |
+| [`OrderStatus.cs`](OrderStatus.cs) | State label | Names the four status values that callers can observe. | Distinguishes displayable status from the behavior object. |
+| [`OrderState.cs`](OrderState.cs) | State contract | Declares actions and supplies the default rejections. | Lets each concrete state override only its permitted transitions. |
+| [`PendingState.cs`](PendingState.cs) | Concrete state | Allows payment or cancellation and returns the next state. | Defines the actions available before payment. |
+| [`PaidState.cs`](PaidState.cs) | Concrete state | Allows shipping and returns a shipped state. | Defines the next step after payment. |
+| [`ShippedState.cs`](ShippedState.cs) | Terminal state | Reports the shipped status and inherits default action rejections. | Prevents reopening the completed shipping workflow. |
+| [`CancelledState.cs`](CancelledState.cs) | Terminal state | Reports the cancelled status and inherits default action rejections. | Prevents later payment or shipment for a cancelled order. |
+| [`Order.cs`](Order.cs) | Context | Stores the current state and replaces it after allowed actions. | Gives callers stable operations while their behavior changes with state. |
+| [`StateExample.cs`](StateExample.cs) | Demonstration | Runs the scenario and writes its observable results. | Shows the sequence a caller can repeat. |
 
-```csharp
-var order = new Order();
-order.Pay();
-order.Ship();
-var shipped = order.Status == OrderStatus.Shipped;
-```
+Start with [`OrderStatus.cs`](OrderStatus.cs) and [`OrderState.cs`](OrderState.cs), then read the remaining roles in table order. Read [`StateExample.cs`](StateExample.cs) last to trace the setup and calls.
 
-## Execution Example
+## Step-by-Step Execution
 
 From the repository root, run the example with the CLI.
 
 ```bash
 dotnet run --project src/DesignPatterns.Console -- --run State
+```
+
+1. The runner creates an `Order` in `PendingState`. `Pay()` delegates to that state, which returns `PaidState`.
+2. `Ship()` delegates to the paid state and moves the order to `ShippedState`. A later call to `Cancel()` raises the default rejection, which the runner prints.
+3. A second fresh order calls `Cancel()` while pending and reaches `CancelledState`. The difference comes from the current state, although the action is the same.
+
+These are the permitted state transitions. Each unfinished order begins in Pending.
+
+```mermaid
+stateDiagram-v2
+    [*] --> Pending
+    Pending --> Paid: Pay()
+    Pending --> Cancelled: Cancel()
+    Paid --> Shipped: Ship()
 ```
 
 ## Expected Output
@@ -115,6 +150,14 @@ Order: Shipped
 Cannot cancel an order in the Shipped state.
 Second order: Cancelled
 ```
+
+## Unit Tests Explained
+
+[Open StateTests.cs](../../../../../tests/DesignPatterns.Tests/Behavioral/StateTests.cs) to see what the example guarantees.
+
+- `PayingThenShippingTransitionsTheOrder` checks the normal path through pending, paid, and shipped.
+- `ShippingBeforePaymentLeavesTheOrderPending` checks both the rejection and the unchanged order state.
+- `CancellingAPendingOrderPreventsLaterPayment` and `ShippedOrderRejectsCancellation` cover the terminal states.
 
 ## When to Use
 
@@ -136,9 +179,13 @@ Each state adds a class. Reading the full lifecycle requires looking across stat
 
 Order handling, document review, and player or connection lifecycles.
 
-## Common Mistakes
+## Common Beginner Mistakes
 
 Letting callers assign state directly bypasses the valid transition rules.
+
+## Practical Exercise
+
+Make a small table with Pending, Paid, Shipped, and Cancelled as rows and Pay, Ship, and Cancel as columns. Predict each state or rejection and check your table against the four state classes.
 
 ## Related Patterns
 
@@ -148,3 +195,11 @@ Letting callers assign state directly bypasses the valid transition rules.
 ## Summary
 
 Route actions through the current state so lifecycle rules control every transition.
+
+## Navigation
+
+[Repository home](../../../../../README.md) · [Pattern index](../../../../../docs/PATTERN_INDEX.md) · [Back to Behavioral](../README.md) · [Learning path](../../../../../README.md#learning-path) · [Related patterns](#related-patterns)
+
+| Previous pattern | Next pattern |
+| --- | --- |
+| [Mediator](../Mediator/README.md) | [Memento](../Memento/README.md) |

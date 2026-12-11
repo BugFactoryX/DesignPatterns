@@ -85,3 +85,11 @@ Composite needs clear tree ownership rules. Decorator needs clear ordering rules
 - A static class groups type-level members and has no instance to pass. It works well for pure utilities.
 
 A singleton can defer initialization but makes dependencies harder to see when callers retrieve it globally. Static mutable state has similar sharing costs. Prefer explicit ownership when configuration must vary by tenant, test, or request.
+
+## Try a choice
+
+Imagine adding a payment method, making a legacy provider usable at checkout, and letting a receipt display subscribe to changes. These are three different pressures. Name the part that varies in each case, choose a pattern, and open the corresponding lesson to check where it puts that responsibility.
+
+You can read this guide from **Compare Patterns** in the main menu. The terminal prints its Markdown as text.
+
+[Repository home](../README.md) · [Pattern index](PATTERN_INDEX.md) · [Learning guide](LEARNING_GUIDE.md)

@@ -58,7 +58,7 @@ public sealed class InteractiveMenuTests
         Assert.Contains("All Design Patterns (1)", screen);
         Assert.Contains("## Factory Method vs. Abstract Factory", screen);
         Assert.Contains("Execution Summary", screen);
-        Assert.Contains("https://github.com/IgorUnix07/DesignPatterns", screen);
+        Assert.Contains("https://github.com/BugFactoryX/DesignPatterns", screen);
     }
 
     [Fact]

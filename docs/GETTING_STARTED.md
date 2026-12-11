@@ -2,61 +2,97 @@
 
 ## Prerequisites
 
-Use the .NET 10 SDK and a terminal on Windows, Linux, or macOS. Interactive mode needs ANSI support and uses the terminal's arrow keys and Enter. Use the CLI switches in CI or when redirecting standard input. [Download .NET 10](https://dotnet.microsoft.com/en-us/download/dotnet/10.0)
+Install the .NET 10 SDK for your operating system and make sure Git is available. The SDK includes the tools needed to build, test, and run projects. Open PowerShell, Bash, or another terminal and check the installation. [Download .NET 10](https://dotnet.microsoft.com/en-us/download/dotnet/10.0)
 
 ```bash
-dotnet --info
+dotnet --version
+git --version
 ```
 
-The SDK selection in [global.json](../global.json) accepts stable .NET 10 SDK feature bands from 10.0.100 onward.
-
-The solution's shared build settings are in [Directory.Build.props](../Directory.Build.props). See the [engineering guidelines](engineering-guidelines.md) before making project or configuration changes.
+The repository selects stable .NET 10 SDK feature bands from 10.0.100 onward. [SDK selection](../global.json)
 
 ## Clone, restore, and build
 
-```bash
-git clone https://github.com/IgorUnix07/DesignPatterns.git
-cd DesignPatterns
-dotnet restore DesignPatterns.slnx
-dotnet build DesignPatterns.slnx -c Release --no-restore
-```
+1. Make a local copy of the repository and enter its folder.
 
-Use `-c Debug` to build the debug configuration.
+   ```bash
+   git clone https://github.com/BugFactoryX/DesignPatterns.git
+   cd DesignPatterns
+   ```
+
+2. Restore the package references declared by both projects in the solution.
+
+   ```bash
+   dotnet restore DesignPatterns.slnx
+   ```
+
+3. Compile the console and tests in Release. The restore step has already supplied the packages, so this build can use `--no-restore`.
+
+   ```bash
+   dotnet build DesignPatterns.slnx -c Release --no-restore
+   ```
+
+Run the remaining commands from the directory containing `DesignPatterns.slnx`.
 
 ## Interactive mode
 
+Start the compiled application in an interactive terminal with ANSI support.
+
 ```bash
-dotnet run --project src/DesignPatterns.Console
+dotnet run --project src/DesignPatterns.Console -c Release --no-build
 ```
 
-Pick a category or **All Design Patterns**, then select a pattern. **Run Example** displays the output and execution result in the current terminal. After a failure, the menu reports the error and lets you run the example again or navigate away. **View Documentation** prints the guide as plain text in the terminal. **Back to Category** and **Back to Main Menu** return to the selected level.
+1. Use the arrow keys to select **All Design Patterns** or a category, then press Enter.
+2. Pick a pattern such as **Builder** and choose **Run Example** to see its scenario and result.
+3. Select **View Documentation** to print the lesson as plain text in the terminal. Use terminal scrollback to read the earlier sections.
+4. Choose **Back to Category** to browse the previous list or **Back to Main Menu** for **Compare Patterns** and **Run All Examples**. Choose **Exit** to return to the shell.
+
+> [!TIP]
+> If the terminal cannot open the menu, use one of the CLI commands below. This also works when input is redirected or when running in CI.
+
+See the console menu and execution screenshots in the [repository overview](../README.md#console-application).
 
 ## CLI mode
 
+The first `--` separates options for `dotnet run` from the application's own arguments. Pattern names are case-insensitive. Quote names containing spaces.
+
 ```bash
-dotnet run --project src/DesignPatterns.Console -- --list
-dotnet run --project src/DesignPatterns.Console -- --run Strategy
-dotnet run --project src/DesignPatterns.Console -- --run "Chain of Responsibility"
-dotnet run --project src/DesignPatterns.Console -- --run-all
-dotnet run --project src/DesignPatterns.Console -- --help
+dotnet run --project src/DesignPatterns.Console -c Release --no-build -- --list
+dotnet run --project src/DesignPatterns.Console -c Release --no-build -- --run Strategy
+dotnet run --project src/DesignPatterns.Console -c Release --no-build -- --run "Chain of Responsibility"
+dotnet run --project src/DesignPatterns.Console -c Release --no-build -- --run-all
+dotnet run --project src/DesignPatterns.Console -c Release --no-build -- --help
 ```
 
-Pattern names are case-insensitive. Quote names containing spaces. Exit code `0` means success, `1` means an example failed, and `2` means invalid arguments or an unavailable interactive terminal. The `--run-all` command attempts every registered example, shows passed and failed counts by category, and returns `1` if any example fails.
+| Option | Result |
+|---|---|
+| `--list` | Shows pattern names, categories, and descriptions. |
+| `--run <name>` | Runs one selected example and reports its result. |
+| `--run-all` | Attempts the entire catalog and summarizes passes and failures by category. |
+| `--help` | Prints usage and available options. |
 
-## Tests
+Exit code `0` means success. Code `1` means an example failed. Code `2` means invalid arguments or a missing terminal capability for interactive mode.
+
+## Run the tests
+
+Run the suite against the Release build created above. The smoke command then runs every console example so you can also verify its visible behavior.
 
 ```bash
 dotnet test DesignPatterns.slnx -c Release --no-build
 dotnet run --project src/DesignPatterns.Console -c Release --no-build -- --run-all
 ```
 
-Run the Release build above before using `--no-build`.
+If you change source code, build again before using `--no-build`. See what the fixtures cover in the [test project guide](../tests/DesignPatterns.Tests/README.md).
 
 ## Publish
+
+Create a distributable folder, then run its executable assembly to list the patterns.
 
 ```bash
 dotnet publish src/DesignPatterns.Console -c Release
 dotnet src/DesignPatterns.Console/bin/Release/net10.0/publish/DesignPatterns.Console.dll --list
 ```
 
-On a machine with the .NET 10 runtime, run the published DLL by its path from any working directory. Keep the published `Patterns` and `Docs` folders alongside the application to use the documentation and comparison menus.
+On a machine with the .NET 10 runtime, you can invoke the published DLL by its path from any working directory. Keep its `Patterns` and `Docs` folders beside it so the documentation and comparison menus can find their guides.
+
+[Repository home](../README.md) · [Learning path](../README.md#learning-path) · [Documentation](README.md)

@@ -67,7 +67,7 @@ public sealed class MainMenu(PatternRegistry registry, IAnsiConsole console, Pat
             Built with C#, .NET 10, and Spectre.Console. Tested with xUnit.
             The guides use Markdown and Mermaid.
             MIT License
-            https://github.com/IgorUnix07/DesignPatterns
+            https://github.com/BugFactoryX/DesignPatterns
             """)).Header("About"));
     }
 

@@ -1,28 +1,34 @@
 # Chain of Responsibility
 
-## Overview
+## Pattern Overview
 
 Expenses move from a team lead to a manager and then to a director until an approval limit covers the amount.
 
-## Category
-
-[Behavioral](../README.md)
+**Category** [Behavioral](../README.md)
 
 ## Difficulty
 
-**Intermediate**. Trace how a request advances and how the chain can decline it.
+🟡 **Intermediate**. Trace how a request advances and how the chain can decline it.
+
+## Prerequisites
+
+Know how an object can hold a reference to another object or have no successor. This example delegates the approval request recursively. [Refresh the relevant C# concept](../../../../../docs/LEARNING_GUIDE.md#classes-and-objects).
 
 ## Intent
 
 Passes an approval request along linked handlers until one can decide.
 
-## Problem
+## The Problem
 
 If clients decide the destination, each client needs to know the current approval rules and order.
 
+## Real-World Analogy
+
+An expense form starts with a team lead. They sign within their allowance, and pass larger requests to the next manager. The final reviewer can still decline a request outside the entire chain.
+
 ## Without the Pattern
 
-A single conditional is compact for a fixed approval ladder. Every change to the routing rules edits the central decision.
+A single conditional is compact for a fixed approval ladder.
 
 ```csharp
 string? approver = amount switch
@@ -34,9 +40,21 @@ string? approver = amount switch
 };
 ```
 
-## Solution
+## Why the Previous Solution Becomes a Problem
 
-Each ApprovalHandler has a limit and an optional successor. It either handles the amount or forwards it. A request past the final limit returns no approver.
+A single switch is clear when the approval ladder is permanent. Reordering steps or using a different ladder for another team turns that switch into a central place that knows about every possible route.
+
+## With the Pattern
+
+An `ApprovalHandler` represents one role, one limit, and an optional successor. Each handler applies the same local rule, so the caller can decide the path when it assembles the chain.
+
+```csharp
+var manager = new ApprovalHandler("Manager", 1000m);
+var teamLead = new ApprovalHandler("Team Lead", 100m, manager);
+var approver = teamLead.Approve(450m);
+```
+
+[Full runnable example](ChainOfResponsibilityExample.cs)
 
 ## UML Class Diagram
 
@@ -51,7 +69,8 @@ classDiagram
 ## Pattern Participants
 
 - [`ApprovalHandler`](ApprovalHandler.cs) represents one responsibility level. Its successor represents the next level.
-- [`ChainOfResponsibilityExample`](ChainOfResponsibilityExample.cs) creates and runs the scenario.
+
+The runnable example connects the roles for this scenario. The file table covers every participating source file.
 
 ## Folder Structure
 
@@ -62,22 +81,38 @@ ChainOfResponsibility/
 └── README.md
 ```
 
-## Implementation
+## File-by-File Explanation
 
-Compose the chain in priority order and send the request to its head.
+| File | Pattern role | Responsibility | Why it exists |
+| --- | --- | --- | --- |
+| [`ApprovalHandler.cs`](ApprovalHandler.cs) | Handler | Checks its approval limit and delegates to its optional successor. | Allows different chains to be composed from the same handler type. |
+| [`ChainOfResponsibilityExample.cs`](ChainOfResponsibilityExample.cs) | Demonstration | Runs the scenario and writes its observable results. | Shows the sequence a caller can repeat. |
 
-```csharp
-var manager = new ApprovalHandler("Manager", 1000m);
-var teamLead = new ApprovalHandler("Team Lead", 100m, manager);
-var approver = teamLead.Approve(450m);
-```
+Start with [`ApprovalHandler.cs`](ApprovalHandler.cs). Read [`ChainOfResponsibilityExample.cs`](ChainOfResponsibilityExample.cs) last to trace the setup and calls.
 
-## Execution Example
+## Step-by-Step Execution
 
 From the repository root, run the example with the CLI.
 
 ```bash
 dotnet run --project src/DesignPatterns.Console -- --run "Chain of Responsibility"
+```
+
+1. The runner links director, manager, and team lead in ascending order of authority by passing each successor into a constructor.
+2. Every amount starts at `teamLead.Approve()`. A handler approves within its own limit or forwards to the next node.
+3. The 80, 450, and 2,500 euro requests stop at different handlers. The 8,000 euro request reaches the end of the chain and returns `null`, which the runner prints as a decline.
+
+A €450 request reaches the manager after the team lead forwards it.
+
+```mermaid
+sequenceDiagram
+    participant Example as ChainOfResponsibilityExample
+    participant Lead as ApprovalHandler (Team Lead)
+    participant Manager as ApprovalHandler (Manager)
+    Example->>Lead: Approve(450m)
+    Lead->>Manager: Approve(450m)
+    Manager-->>Lead: Manager
+    Lead-->>Example: Manager
 ```
 
 ## Expected Output
@@ -89,6 +124,13 @@ Scenario: Expense approvals
 2500 EUR: Approved by Director
 8000 EUR: No handler can approve
 ```
+
+## Unit Tests Explained
+
+[Open ChainOfResponsibilityTests.cs](../../../../../tests/DesignPatterns.Tests/Behavioral/ChainOfResponsibilityTests.cs) to see what the example guarantees.
+
+- `FirstEligibleHandlerApprovesOrTheChainDeclines` checks all three approval levels and the result when nobody can approve.
+- `InvalidAmountIsRejected` checks that an amount outside the valid input range is rejected before routing.
 
 ## When to Use
 
@@ -110,9 +152,13 @@ You must define what happens when no handler handles the request. Long chains al
 
 Escalation tiers, logging filters, and validation pipelines.
 
-## Common Mistakes
+## Common Beginner Mistakes
 
 Placing a high-limit handler first bypasses narrower handlers, because the first eligible handler wins.
+
+## Practical Exercise
+
+Insert an imagined finance lead with a €2,000 limit between manager and director. Work out who approves €1,500 and €2,500, and why the caller can still start at the team lead.
 
 ## Related Patterns
 
@@ -122,3 +168,11 @@ Placing a high-limit handler first bypasses narrower handlers, because the first
 ## Summary
 
 Let each handler decide locally and make the chain order and unhandled outcome explicit.
+
+## Navigation
+
+[Repository home](../../../../../README.md) · [Pattern index](../../../../../docs/PATTERN_INDEX.md) · [Back to Behavioral](../README.md) · [Learning path](../../../../../README.md#learning-path) · [Related patterns](#related-patterns)
+
+| Previous pattern | Next pattern |
+| --- | --- |
+| [Command](../Command/README.md) | [Observer](../Observer/README.md) |
