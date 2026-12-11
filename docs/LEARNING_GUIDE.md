@@ -2,12 +2,34 @@
 
 Start here if you can read a little C# and have never used a design pattern. A pattern is a way to organize responsibilities when the same design problem shows up in different programs.
 
-Follow the [learning path](../README.md#learning-path) in order. The pattern menu shows what the example teaches and the scenario it uses. Predict the output, run the example, and trace the calls from the runner into the source files. Then try the exercise and read the linked tests to see what behavior they check.
+Follow the lesson order below. Predict the output, run the example, and trace the calls from the runner into the source files. Then try the exercise and use the linked tests to check your reasoning.
 
 > [!TIP]
 > Run [Builder](../src/DesignPatterns.Console/Patterns/Creational/Builder/README.md) first. You can learn each C# concept when it appears in a lesson.
 
+## Suggested lesson order
+
+### Foundations
+
+Build and copy objects, then learn to pass, translate, replace, and wrap a dependency. Use the C# sections below when a constructor or interface is new to you.
+
+[Builder](../src/DesignPatterns.Console/Patterns/Creational/Builder/README.md) → [Prototype](../src/DesignPatterns.Console/Patterns/Creational/Prototype/README.md) → [Facade](../src/DesignPatterns.Console/Patterns/Structural/Facade/README.md) → [Adapter](../src/DesignPatterns.Console/Patterns/Structural/Adapter/README.md) → [Strategy](../src/DesignPatterns.Console/Patterns/Behavioral/Strategy/README.md) → [Decorator](../src/DesignPatterns.Console/Patterns/Structural/Decorator/README.md) → [Proxy](../src/DesignPatterns.Console/Patterns/Structural/Proxy/README.md)
+
+### Object-oriented design
+
+Use the same contracts to create object families, build trees, share objects, and coordinate several participants. Before moving on, pick one lesson and explain what the caller knows about each collaborator.
+
+[Factory Method](../src/DesignPatterns.Console/Patterns/Creational/FactoryMethod/README.md) → [Abstract Factory](../src/DesignPatterns.Console/Patterns/Creational/AbstractFactory/README.md) → [Singleton](../src/DesignPatterns.Console/Patterns/Creational/Singleton/README.md) → [Composite](../src/DesignPatterns.Console/Patterns/Structural/Composite/README.md) → [Bridge](../src/DesignPatterns.Console/Patterns/Structural/Bridge/README.md) → [Flyweight](../src/DesignPatterns.Console/Patterns/Structural/Flyweight/README.md) → [Iterator](../src/DesignPatterns.Console/Patterns/Behavioral/Iterator/README.md) → [Template Method](../src/DesignPatterns.Console/Patterns/Behavioral/TemplateMethod/README.md) → [Command](../src/DesignPatterns.Console/Patterns/Behavioral/Command/README.md) → [Chain of Responsibility](../src/DesignPatterns.Console/Patterns/Behavioral/ChainOfResponsibility/README.md) → [Observer](../src/DesignPatterns.Console/Patterns/Behavioral/Observer/README.md) → [Mediator](../src/DesignPatterns.Console/Patterns/Behavioral/Mediator/README.md)
+
+### Advanced patterns
+
+Work through Strategy, Composite, Command, and Iterator first. Apply delegation and composition to state transitions, snapshots, expressions, and operations across item types.
+
+[State](../src/DesignPatterns.Console/Patterns/Behavioral/State/README.md) → [Memento](../src/DesignPatterns.Console/Patterns/Behavioral/Memento/README.md) → [Interpreter](../src/DesignPatterns.Console/Patterns/Behavioral/Interpreter/README.md) → [Visitor](../src/DesignPatterns.Console/Patterns/Behavioral/Visitor/README.md)
+
 ## Classes and objects
+
+A program uses object-oriented programming when it puts related state and operations behind object boundaries. For example, a builder owns a set of choices and produces a computer from those choices.
 
 A class defines the data and operations of a type. An object is one instance created from that definition. A constructor establishes its initial state, and a property exposes a value such as the amount of memory.
 
@@ -54,6 +76,12 @@ Console.WriteLine(coffee.Description);
 
 Trace the call from `Syrup` through `Milk` to `Espresso` and back. [Decorator](../src/DesignPatterns.Console/Patterns/Structural/Decorator/README.md) · [Prototype](../src/DesignPatterns.Console/Patterns/Creational/Prototype/README.md)
 
+### Choosing between composition and inheritance
+
+Use composition when one part should be replaceable or when several additions need to work together. Strategy accepts a new payment policy at runtime, and Decorator combines add-ons through the same coffee contract.
+
+Use inheritance for a stable shared workflow with a clear substitution contract. A Template Method processor always follows the same sequence and lets each concrete format fill in the extraction step.
+
 ## Dependency injection
 
 Injecting a dependency means supplying an object a class needs, usually when constructing that class. In Bridge, the runner decides which device the remote controls. `RemoteControl` uses that device through `IDevice`.
@@ -79,6 +107,17 @@ The caller can also supply a radio. Both devices follow the same contract. [Brid
 ## Coupling and cohesion
 
 Coupling describes how many details one part must know about another. An Adapter confines details of the legacy payment API to one place. Cohesion describes how closely a component's responsibilities belong together. The Facade groups the steps for starting and ending a movie session while its devices continue to manage their own state. [Adapter](../src/DesignPatterns.Console/Patterns/Structural/Adapter/README.md) · [Facade](../src/DesignPatterns.Console/Patterns/Structural/Facade/README.md)
+
+## Clean code and common anti-patterns
+
+Make the next change easy to locate and verify. In Strategy, `PaymentContext.Pay` validates the amount and returns a `PaymentReceipt`. The chosen strategy calculates the fee, and the runner prints the result. Read the [context](../src/DesignPatterns.Console/Patterns/Behavioral/Strategy/PaymentContext.cs), then find the [test that switches strategies](../tests/DesignPatterns.Tests/Behavioral/StrategyTests.cs).
+
+| What to watch for | Start here |
+|---|---|
+| A god object that validates inputs, coordinates every operation, and formats the result | Find the decisions that can stay with their owning objects. Facade coordinates a movie session and lets each device manage its own state. |
+| Hidden global state that makes unrelated callers depend on one mutable object | Make the dependency visible at the call site. The Singleton lesson uses one immutable configuration so callers can observe shared identity safely. |
+| Shotgun surgery, where a new case forces the same edit across several files | Identify the change that keeps repeating. A fee formula in Strategy has one implementation and a test. |
+| Speculative abstractions with a single foreseeable case | Try the direct solution in a lesson and identify a real change that would justify another role. |
 
 ## Design patterns and architectural patterns
 

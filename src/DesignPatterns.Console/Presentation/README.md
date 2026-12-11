@@ -1,49 +1,14 @@
 # Presentation
 
-## Overview
+These files handle terminal input and output. They turn a CLI argument or a menu choice into a call to a pattern runner.
 
-Presentation translates keystrokes or command-line arguments into runnable examples and displays their results.
+| File | Follow it to see |
+| --- | --- |
+| [ConsoleApplication.cs](ConsoleApplication.cs) | How arguments select an action, how startup checks terminal capabilities, and what each exit code means. |
+| [MainMenu.cs](MainMenu.cs) | How category choices, comparisons, About, and all-example execution are offered to the user. |
+| [PatternMenu.cs](PatternMenu.cs) | How to select a pattern, run it again, read its lesson, and return to the previous menu. |
+| [PatternRenderer.cs](PatternRenderer.cs) | How the same console receives runner output, failure messages, run totals, and the packaged Markdown. |
 
-## Purpose
+Start with [one interactive run](../../../docs/GETTING_STARTED.md#interactive-mode). Trace its choices through the two menus. Then run the same pattern with `--run` and follow the CLI route into the same renderer.
 
-Keep terminal interactions and formatting together, so pattern types can concentrate on the roles they teach.
-
-## Responsibilities
-
-This folder owns terminal capability checks, menu navigation, CLI dispatch, execution reporting, and lookup of guides in the application output directory.
-
-## Folder Structure
-
-Four files separate command routing, the main menu, pattern browsing, and rendering.
-
-## Components
-
-| Component | Responsibility | Explanation |
-| --- | --- | --- |
-| [ConsoleApplication.cs](ConsoleApplication.cs) | Entry routing | Dispatches CLI options, checks ANSI and interactivity for the menu, and returns typed exit decisions. |
-| [MainMenu.cs](MainMenu.cs) | Top-level menu | Offers categories, the complete catalog, comparison guide, all examples, About, and Exit. |
-| [PatternMenu.cs](PatternMenu.cs) | Category and pattern navigation | Turns repeated choices to run or read a guide into renderer calls. |
-| [PatternRenderer.cs](PatternRenderer.cs) | Formatting and execution boundary | Displays details and output, reports failures, counts run-all results, and loads packaged Markdown. |
-
-## How It Works
-
-The application passes the same console to the menus and renderer. The menus share headings and add scenario hints when the console has room. The renderer supplies the runner's line writer, reports any execution error, and shows totals and failed names after a full run. It reads difficulty from the packaged pattern guide and emphasizes headings when displaying the complete Markdown text.
-
-## How It Connects to the Application
-
-The menus and CLI share [the registry](../Common/PatternRegistry.cs). The renderer resolves guides beside the executable and sends their Markdown to the terminal as text.
-
-## Learning Guide
-
-1. Begin with [the getting started guide](../../../docs/GETTING_STARTED.md#interactive-mode) and run one example.
-2. Follow [MainMenu.cs](MainMenu.cs) into [PatternMenu.cs](PatternMenu.cs) for the interactive path.
-3. Compare the CLI path in [ConsoleApplication.cs](ConsoleApplication.cs), then read [PatternRenderer.cs](PatternRenderer.cs) to see the shared behavior.
-
-## Related Documentation
-
-- [Architecture flow](../../../docs/ARCHITECTURE.md#startup-and-execution)
-- [Application tests](../../../tests/DesignPatterns.Tests/Common/README.md)
-
-## Navigation
-
-[Repository home](../../../README.md) · [Console project](../README.md) · [Common](../Common/README.md)
+[Architecture](../../../docs/ARCHITECTURE.md#startup-and-execution) · [Menu and CLI tests](../../../tests/DesignPatterns.Tests/Common/README.md)

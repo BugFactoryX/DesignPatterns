@@ -13,10 +13,10 @@ The repository selects stable .NET 10 SDK feature bands from 10.0.100 onward. [S
 
 ## Clone, restore, and build
 
-1. Make a local copy of the repository and enter its folder.
+1. Clone the `main` branch and enter the project folder.
 
    ```bash
-   git clone https://github.com/BugFactoryX/DesignPatterns.git
+   git clone --branch main https://github.com/BugFactoryX/DesignPatterns.git
    cd DesignPatterns
    ```
 
