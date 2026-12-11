@@ -140,4 +140,12 @@ Start with the direct C# version. Identify a specific change that makes it hard 
 > [!NOTE]
 > Similar-looking patterns can solve different problems. An Adapter changes the contract a caller sees, while a Proxy keeps it and controls access. Use [the comparison guide](PATTERN_COMPARISON.md) to work through more decisions like this.
 
+## Modern lesson order
+
+After the classic exercises, choose a category under **Modern Design Patterns** in the console. These ten examples apply the same C# ideas to application boundaries, failure handling, and messaging. They run with local data and simulated dependencies.
+
+1. Follow decisions and data through [Simple Factory](../src/DesignPatterns.Console/Patterns/Application/SimpleFactory/README.md), [Result](../src/DesignPatterns.Console/Patterns/Application/Result/README.md), [Repository](../src/DesignPatterns.Console/Patterns/Application/Repository/README.md), and [Unit of Work](../src/DesignPatterns.Console/Patterns/Application/UnitOfWork/README.md).
+2. Shape queries with [Specification](../src/DesignPatterns.Console/Patterns/Application/Specification/README.md), separate reads and writes in [CQRS](../src/DesignPatterns.Console/Patterns/Application/CQRS/README.md), then trace invalidation in [Cache-Aside](../src/DesignPatterns.Console/Patterns/Application/CacheAside/README.md).
+3. Observe which failures lead to [Retry](../src/DesignPatterns.Console/Patterns/Resilience/Retry/README.md), when a [Circuit Breaker](../src/DesignPatterns.Console/Patterns/Resilience/CircuitBreaker/README.md) blocks calls, and how [Publisher-Subscriber](../src/DesignPatterns.Console/Patterns/Integration/PublisherSubscriber/README.md) routes events by topic.
+
 [Repository home](../README.md) · [Learning path](../README.md#learning-path) · [Pattern index](PATTERN_INDEX.md) · [Documentation](README.md)

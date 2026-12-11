@@ -12,7 +12,7 @@ A Factory Method adds a creator subclass for each variation. An Abstract Factory
 ## Factory Method vs. Simple Factory
 
 - Factory Method varies creation through an overridable method on a creator. Subclasses can extend creation independently of one another.
-- A Simple Factory typically chooses a product using a centralized switch or lookup. It suits a small, closed set of product types and needs fewer types.
+- [Simple Factory] uses a centralized switch to choose a receipt formatter. It suits a small, closed set of products.
 
 A growing list of creation cases concentrates edits in the Simple Factory. Factory Method spreads them across creator subclasses and requires callers to choose or receive a creator.
 
@@ -86,6 +86,21 @@ Composite needs clear tree ownership rules. Decorator needs clear ordering rules
 
 A singleton can defer initialization but makes dependencies harder to see when callers retrieve it globally. Static mutable state has similar sharing costs. Prefer explicit ownership when configuration must vary by tenant, test, or request.
 
+## Repository vs. Unit of Work
+
+- [Repository] gives business operations a way to load and save objects by identity.
+- [Unit of Work] collects several changes so the store can accept them together or keep its prior state.
+
+## Retry vs. Circuit Breaker
+
+- [Retry] can repeat an eligible failure within a fixed attempt limit.
+- [Circuit Breaker] pauses calls after repeated failures and probes for recovery after a cooldown.
+
+## Observer vs. Publisher-Subscriber
+
+- Observer puts subscriptions on the subject that reports its changes.
+- [Publisher-Subscriber] puts subscriptions on a broker that routes a message by topic.
+
 ## Try a choice
 
 Imagine adding a payment method, making a legacy provider usable at checkout, and letting a receipt display subscribe to changes. These are three different pressures. Name the part that varies in each case, choose a pattern, and open the corresponding lesson to check where it puts that responsibility.
@@ -110,3 +125,9 @@ You can read this guide from **Compare Patterns** in the main menu. The terminal
 [Command]: ../src/DesignPatterns.Console/Patterns/Behavioral/Command/README.md
 [Composite]: ../src/DesignPatterns.Console/Patterns/Structural/Composite/README.md
 [Singleton]: ../src/DesignPatterns.Console/Patterns/Creational/Singleton/README.md
+[Simple Factory]: ../src/DesignPatterns.Console/Patterns/Application/SimpleFactory/README.md
+[Repository]: ../src/DesignPatterns.Console/Patterns/Application/Repository/README.md
+[Unit of Work]: ../src/DesignPatterns.Console/Patterns/Application/UnitOfWork/README.md
+[Retry]: ../src/DesignPatterns.Console/Patterns/Resilience/Retry/README.md
+[Circuit Breaker]: ../src/DesignPatterns.Console/Patterns/Resilience/CircuitBreaker/README.md
+[Publisher-Subscriber]: ../src/DesignPatterns.Console/Patterns/Integration/PublisherSubscriber/README.md

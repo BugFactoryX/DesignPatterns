@@ -4,5 +4,8 @@ public enum PatternCategory
 {
     Creational,
     Structural,
-    Behavioral
+    Behavioral,
+    Application,
+    Resilience,
+    Integration
 }

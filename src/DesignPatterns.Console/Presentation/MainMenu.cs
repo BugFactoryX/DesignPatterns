@@ -3,39 +3,52 @@ namespace DesignPatterns.Console.Presentation;
 public sealed class MainMenu(PatternRegistry registry, IAnsiConsole console, PatternRenderer renderer)
 {
     private const string PromptTitle = "What would you like to learn?";
+    private const int CategoryIndentation = 3;
 
     private readonly PatternMenu _patternMenu = new(registry, console, renderer);
 
     public void Run()
     {
-        var categories = Enum.GetValues<PatternCategory>();
+        var categories = registry.All.GroupBy(example => example.Category).OrderBy(group => group.Key).ToArray();
+        var sections = categories.GroupBy(category =>
+            category.Key is PatternCategory.Creational or PatternCategory.Structural or PatternCategory.Behavioral
+                ? "Classic Design Patterns"
+                : "Modern Design Patterns").ToArray();
         renderer.WriteHeading("Design Patterns");
         console.WriteLine("Run a small C# example and see how the objects work together.");
         console.MarkupLine($"[grey].NET 10 / {registry.All.Count} patterns / {categories.Length} categories[/]");
         console.WriteLine();
 
-        var options = new List<MenuOption>();
-        foreach (var category in categories)
+        MenuOption[] actions =
+        [
+            new($"All Design Patterns ({registry.All.Count})", MenuAction.Browse),
+            new(PatternRenderer.ComparisonTitle, MenuAction.Compare),
+            new("Run All Examples", MenuAction.RunAll),
+            new("About", MenuAction.About),
+            new("Exit", MenuAction.Exit)
+        ];
+        var prompt = new SelectionPrompt<MenuOption>()
+            .Mode(SelectionMode.Leaf)
+            .PageSize(categories.Length + sections.Length + actions.Length)
+            .UseConverter(option => option.Label);
+        foreach (var section in sections)
         {
-            var count = registry.GetByCategory(category).Count;
-            var label = $"{PatternRenderer.CategoryLabel(category)} Patterns ({count})";
-            options.Add(new MenuOption(renderer.MenuLabel(label, PatternRenderer.CategoryDescription(category)), MenuAction.Browse, category));
+            var choices = section.Select(category =>
+            {
+                var name = category.Key;
+                var label = $"{PatternRenderer.CategoryLabel(name)} Patterns ({category.Count()})";
+                return new MenuOption(renderer.MenuLabel(label, PatternRenderer.CategoryDescription(name), CategoryIndentation),
+                    MenuAction.Browse, name);
+            });
+            prompt.AddChoiceGroup(new MenuOption($"[bold]{section.Key}[/]", MenuAction.Heading), choices);
         }
 
-        options.Add(new MenuOption($"All Design Patterns ({registry.All.Count})", MenuAction.Browse));
-        options.Add(new MenuOption(PatternRenderer.ComparisonTitle, MenuAction.Compare));
-        options.Add(new MenuOption("Run All Examples", MenuAction.RunAll));
-        options.Add(new MenuOption("About", MenuAction.About));
-        options.Add(new MenuOption("Exit", MenuAction.Exit));
+        prompt.AddChoices(actions);
 
         var promptTitle = PromptTitle;
         while (true)
         {
-            var choice = console.Prompt(new SelectionPrompt<MenuOption>()
-                .Title(promptTitle)
-                .PageSize(options.Count)
-                .UseConverter(option => option.Label)
-                .AddChoices(options));
+            var choice = console.Prompt(prompt.Title(promptTitle));
 
             promptTitle = PromptTitle;
             switch (choice.Action)
@@ -66,7 +79,7 @@ public sealed class MainMenu(PatternRegistry registry, IAnsiConsole console, Pat
     {
         console.Write(new Panel(new Text($"""
             DesignPatterns
-            Learn how the {registry.All.Count} Gang of Four patterns work through interactive examples.
+            Explore {registry.All.Count} classic and modern design patterns through interactive examples.
             Built with C#, .NET 10, and Spectre.Console. Tested with xUnit.
             The guides use Markdown and Mermaid.
             MIT License
@@ -76,6 +89,7 @@ public sealed class MainMenu(PatternRegistry registry, IAnsiConsole console, Pat
 
     private enum MenuAction
     {
+        Heading,
         Browse,
         Compare,
         RunAll,

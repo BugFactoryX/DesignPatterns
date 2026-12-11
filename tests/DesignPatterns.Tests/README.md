@@ -7,6 +7,9 @@ The project groups pattern tests the same way as the source. It also checks the 
 | [Creational](Creational/README.md) | Construction, matching factories, independent copies, and shared identity. |
 | [Structural](Structural/README.md) | Delegation, wrappers, tree totals, and shared data. |
 | [Behavioral](Behavioral/README.md) | Routing, state changes, replaceable algorithms, and notification order. |
+| [Application & Data](Application/README.md) | Creation choices, expected outcomes, commit boundaries, queries, and cache invalidation. |
+| [Resilience](Resilience/README.md) | Bounded retries, cooldown, and controlled recovery. |
+| [Integration](Integration/README.md) | Topic-based event delivery and subscription changes. |
 | [Common](Common/README.md) | Catalog consistency, command results, and how learners move through the menu. |
 | [GlobalUsings.cs](GlobalUsings.cs) | Imports the type namespaces and xUnit for this project. |
 

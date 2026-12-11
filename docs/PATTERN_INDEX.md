@@ -4,6 +4,8 @@ Use the catalog to find a pattern by name or category. For a first pass through 
 
 Each guide explains the problem, direct approach, implementation, and consequences. The source link opens the runner that assembles the domain objects.
 
+## Classic design patterns
+
 | Pattern | Category | Description | Difficulty | Documentation | Source |
 |---|---|---|---|---|---|
 | Abstract Factory | Creational | Creates related products through a family-specific factory. | 🟡 Intermediate | [Guide](../src/DesignPatterns.Console/Patterns/Creational/AbstractFactory/README.md) | [Runner](../src/DesignPatterns.Console/Patterns/Creational/AbstractFactory/AbstractFactoryExample.cs) |
@@ -29,6 +31,23 @@ Each guide explains the problem, direct approach, implementation, and consequenc
 | Strategy | Behavioral | Switches how payment fees are calculated while keeping checkout the same. | 🟢 Beginner | [Guide](../src/DesignPatterns.Console/Patterns/Behavioral/Strategy/README.md) | [Runner](../src/DesignPatterns.Console/Patterns/Behavioral/Strategy/StrategyExample.cs) |
 | Template Method | Behavioral | Keeps document processing in a fixed order while subclasses supply a format-specific step. | 🟡 Intermediate | [Guide](../src/DesignPatterns.Console/Patterns/Behavioral/TemplateMethod/README.md) | [Runner](../src/DesignPatterns.Console/Patterns/Behavioral/TemplateMethod/TemplateMethodExample.cs) |
 | Visitor | Behavioral | Adds cart calculations through double dispatch across distinct item types. | 🔴 Advanced | [Guide](../src/DesignPatterns.Console/Patterns/Behavioral/Visitor/README.md) | [Runner](../src/DesignPatterns.Console/Patterns/Behavioral/Visitor/VisitorExample.cs) |
+
+## Modern design patterns
+
+| Pattern | Category | Description | Difficulty | Documentation | Source |
+| --- | --- | --- | --- | --- | --- |
+| Simple Factory | Application & Data | Chooses a receipt formatter in one place. | 🟢 Beginner | [Guide](../src/DesignPatterns.Console/Patterns/Application/SimpleFactory/README.md) | [Runner](../src/DesignPatterns.Console/Patterns/Application/SimpleFactory/SimpleFactoryExample.cs) |
+| Result | Application & Data | Reports accepted orders and typed business rejections. | 🟢 Beginner | [Guide](../src/DesignPatterns.Console/Patterns/Application/Result/README.md) | [Runner](../src/DesignPatterns.Console/Patterns/Application/Result/ResultExample.cs) |
+| Repository | Application & Data | Keeps order dispatch separate from storage. | 🟡 Intermediate | [Guide](../src/DesignPatterns.Console/Patterns/Application/Repository/README.md) | [Runner](../src/DesignPatterns.Console/Patterns/Application/Repository/RepositoryExample.cs) |
+| Unit of Work | Application & Data | Commits orders and their stock changes together. | 🟡 Intermediate | [Guide](../src/DesignPatterns.Console/Patterns/Application/UnitOfWork/README.md) | [Runner](../src/DesignPatterns.Console/Patterns/Application/UnitOfWork/UnitOfWorkExample.cs) |
+| Specification | Application & Data | Combines reusable rules for selecting orders. | 🟡 Intermediate | [Guide](../src/DesignPatterns.Console/Patterns/Application/Specification/README.md) | [Runner](../src/DesignPatterns.Console/Patterns/Application/Specification/SpecificationExample.cs) |
+| CQRS | Application & Data | Separates commands that write from queries that project a read view. | 🟡 Intermediate | [Guide](../src/DesignPatterns.Console/Patterns/Application/CQRS/README.md) | [Runner](../src/DesignPatterns.Console/Patterns/Application/CQRS/CQRSExample.cs) |
+| Cache-Aside | Application & Data | Loads missing prices and invalidates cached entries after an update. | 🟡 Intermediate | [Guide](../src/DesignPatterns.Console/Patterns/Application/CacheAside/README.md) | [Runner](../src/DesignPatterns.Console/Patterns/Application/CacheAside/CacheAsideExample.cs) |
+| Retry | Resilience | Repeats a scripted transient failure within an attempt limit. | 🟡 Intermediate | [Guide](../src/DesignPatterns.Console/Patterns/Resilience/Retry/README.md) | [Runner](../src/DesignPatterns.Console/Patterns/Resilience/Retry/RetryExample.cs) |
+| Circuit Breaker | Resilience | Pauses failing calls and tests recovery with one probe. | 🟡 Intermediate | [Guide](../src/DesignPatterns.Console/Patterns/Resilience/CircuitBreaker/README.md) | [Runner](../src/DesignPatterns.Console/Patterns/Resilience/CircuitBreaker/CircuitBreakerExample.cs) |
+| Publisher-Subscriber | Integration | Routes events by topic through an in-memory broker. | 🟡 Intermediate | [Guide](../src/DesignPatterns.Console/Patterns/Integration/PublisherSubscriber/README.md) | [Runner](../src/DesignPatterns.Console/Patterns/Integration/PublisherSubscriber/PublisherSubscriberExample.cs) |
+
+See the [roadmap](ROADMAP.md#planned-examples) for the five planned examples.
 
 Use the [comparison guide](PATTERN_COMPARISON.md) to choose between patterns with similar responsibilities.
 
