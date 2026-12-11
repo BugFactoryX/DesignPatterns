@@ -27,7 +27,7 @@ Four files separate command routing, the main menu, pattern browsing, and render
 
 ## How It Works
 
-The application passes the same console to the menus and renderer. When a runner executes, the renderer supplies a line writer targeting that console. It catches an execution failure at this boundary and reports the outcome.
+The application passes the same console to the menus and renderer. The menus share headings and add scenario hints when the console has room. The renderer supplies the runner's line writer, reports any execution error, and shows totals and failed names after a full run. It reads difficulty from the packaged pattern guide and emphasizes headings when displaying the complete Markdown text.
 
 ## How It Connects to the Application
 

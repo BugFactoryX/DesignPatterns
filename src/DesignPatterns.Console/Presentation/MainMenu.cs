@@ -2,21 +2,24 @@ namespace DesignPatterns.Console.Presentation;
 
 public sealed class MainMenu(PatternRegistry registry, IAnsiConsole console, PatternRenderer renderer)
 {
-    private const string PromptTitle = "Select an option:";
+    private const string PromptTitle = "What would you like to learn?";
 
     private readonly PatternMenu _patternMenu = new(registry, console, renderer);
 
     public void Run()
     {
-        console.Write(new FigletText("Design").Color(Color.Cyan));
-        console.Write(new FigletText("Patterns").Color(Color.Cyan));
-        console.MarkupLine("[grey]C# / .NET 10 / Learning Playground[/]");
+        var categories = Enum.GetValues<PatternCategory>();
+        renderer.WriteHeading("Design Patterns");
+        console.WriteLine("Run a small C# example and see how the objects work together.");
+        console.MarkupLine($"[grey].NET 10 / {registry.All.Count} patterns / {categories.Length} categories[/]");
+        console.WriteLine();
 
         var options = new List<MenuOption>();
-        foreach (var category in Enum.GetValues<PatternCategory>())
+        foreach (var category in categories)
         {
             var count = registry.GetByCategory(category).Count;
-            options.Add(new MenuOption($"{PatternRenderer.CategoryLabel(category)} Patterns ({count})", MenuAction.Browse, category));
+            var label = $"{PatternRenderer.CategoryLabel(category)} Patterns ({count})";
+            options.Add(new MenuOption(renderer.MenuLabel(label, PatternRenderer.CategoryDescription(category)), MenuAction.Browse, category));
         }
 
         options.Add(new MenuOption($"All Design Patterns ({registry.All.Count})", MenuAction.Browse));
@@ -68,7 +71,7 @@ public sealed class MainMenu(PatternRegistry registry, IAnsiConsole console, Pat
             The guides use Markdown and Mermaid.
             MIT License
             https://github.com/BugFactoryX/DesignPatterns
-            """)).Header("About"));
+            """)).Header("About").Border(BoxBorder.Rounded));
     }
 
     private enum MenuAction

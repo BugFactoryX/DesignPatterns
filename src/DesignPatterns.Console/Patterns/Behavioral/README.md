@@ -32,7 +32,7 @@ Runners create a small collaboration and make the result visible. Interfaces and
 
 | Component | Responsibility | Explanation |
 | --- | --- | --- |
-| [Strategy](Strategy/README.md) | Selects interchangeable payment algorithms behind a common contract. | Payment processing. 🟢 Beginner. [Runner](Strategy/StrategyExample.cs) |
+| [Strategy](Strategy/README.md) | Switches how payment fees are calculated while keeping checkout the same. | Payment processing. 🟢 Beginner. [Runner](Strategy/StrategyExample.cs) |
 | [Iterator](Iterator/README.md) | Traverses a playlist through independent cursors that hide the underlying collection. | Custom playlist traversal. 🟡 Intermediate. [Runner](Iterator/IteratorExample.cs) |
 | [Template Method](TemplateMethod/README.md) | Keeps document processing in a fixed order while subclasses supply a format-specific step. | Document processing workflow. 🟡 Intermediate. [Runner](TemplateMethod/TemplateMethodExample.cs) |
 | [Command](Command/README.md) | Represents editor actions as objects that can be executed and undone. | Undoable text edits. 🟡 Intermediate. [Runner](Command/CommandExample.cs) |

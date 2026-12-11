@@ -16,7 +16,7 @@ Know how a class can call different implementations through one interface. The e
 
 ## Intent
 
-Selects interchangeable payment algorithms behind a common contract.
+Switches how payment fees are calculated while keeping checkout the same.
 
 ## The Problem
 

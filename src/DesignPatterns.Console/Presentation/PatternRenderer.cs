@@ -8,13 +8,15 @@ public sealed class PatternRenderer(IAnsiConsole console)
     private const string ComparisonDirectory = "Docs";
     private const string PatternGuide = "README.md";
     private const string ComparisonGuide = "PATTERN_COMPARISON.md";
+    private const int MenuPrefixWidth = 2;
+    private const string MenuSeparator = " - ";
 
     public static string CategoryLabel(PatternCategory category)
     {
         var color = category switch
         {
             PatternCategory.Creational => "green",
-            PatternCategory.Structural => "blue",
+            PatternCategory.Structural => "cyan",
             PatternCategory.Behavioral => "magenta",
             _ => "white"
         };
@@ -24,7 +26,7 @@ public sealed class PatternRenderer(IAnsiConsole console)
 
     public void List(IEnumerable<IPatternExample> examples)
     {
-        var table = new Table().Title("Design Patterns").AddColumns("Pattern", "Category", "Description");
+        var table = new Table().Border(TableBorder.Simple).Title("Design Patterns").AddColumns("Pattern", "Category", "Description");
         foreach (var example in examples)
         {
             table.AddRow(new Text(example.Name), new Markup(CategoryLabel(example.Category)), new Text(example.Description));
@@ -35,14 +37,21 @@ public sealed class PatternRenderer(IAnsiConsole console)
 
     public void ShowDetails(IPatternExample example)
     {
-        console.Write(new Rule($"{Markup.Escape(example.Name)} Pattern").LeftJustified());
+        WriteHeading($"{example.Name} Pattern");
         console.MarkupLine($"Category: {CategoryLabel(example.Category)}");
-        console.Write(new Text(example.Description + Environment.NewLine));
+        if (ReadMarkdown(PatternGuidePath(example)) is { } guide && ReadDifficulty(guide) is { } difficulty)
+        {
+            console.WriteLine($"Difficulty: {difficulty}");
+        }
+
+        console.MarkupLine($"[bold]What it shows[/] {Markup.Escape(example.Description)}");
+        console.MarkupLine($"[bold]Try it with[/] {Markup.Escape(example.Scenario)}");
+        console.WriteLine();
     }
 
     public bool Run(IPatternExample example)
     {
-        console.Write(new Rule($"{Markup.Escape(example.Name)} Pattern").LeftJustified());
+        WriteHeading($"{example.Name} Pattern");
         try
         {
             console.MarkupLine($"[bold]Scenario: {Markup.Escape(example.Scenario)}[/]");
@@ -61,6 +70,7 @@ public sealed class PatternRenderer(IAnsiConsole console)
     public bool RunAll(IEnumerable<IPatternExample> examples)
     {
         var results = Enum.GetValues<PatternCategory>().Select(category => new CategoryResult(category)).ToList();
+        var failedExamples = new List<string>();
         foreach (var example in examples)
         {
             var category = example.Category;
@@ -78,30 +88,36 @@ public sealed class PatternRenderer(IAnsiConsole console)
             else
             {
                 result.Failed++;
+                failedExamples.Add(example.Name);
             }
         }
 
-        var table = new Table().Title("Execution Summary").AddColumns("Category", "Total", "Passed", "Failed");
+        var table = new Table().Border(TableBorder.Simple).Title("Execution Summary").AddColumns("Category", "Total", "Passed", "Failed");
         var total = 0;
-        var failures = 0;
         foreach (var result in results)
         {
             var count = result.Passed + result.Failed;
             table.AddRow(CategoryLabel(result.Category), count.ToString(), result.Passed.ToString(), result.Failed.ToString());
             total += count;
-            failures += result.Failed;
         }
 
         console.Write(table);
-        console.WriteLine($"Total: {total}");
-        return failures == 0;
+        console.WriteLine($"Total: {total}  Passed: {total - failedExamples.Count}  Failed: {failedExamples.Count}");
+        if (failedExamples.Count > 0)
+        {
+            console.MarkupLine($"[red]Failed examples:[/] {Markup.Escape(string.Join(", ", failedExamples))}");
+        }
+        else if (total > 0)
+        {
+            console.MarkupLine("[green]All runs completed successfully.[/]");
+        }
+
+        return failedExamples.Count == 0;
     }
 
     public void ShowDocumentation(IPatternExample example)
     {
-        var patternFolder = CultureInfo.InvariantCulture.TextInfo.ToTitleCase(example.Name).Replace(" ", string.Empty);
-        var path = Path.Combine(AppContext.BaseDirectory, PatternDirectory, example.Category.ToString(), patternFolder, PatternGuide);
-        ShowMarkdown(example.Name, path);
+        ShowMarkdown(example.Name, PatternGuidePath(example));
     }
 
     public void ShowComparison()
@@ -110,18 +126,87 @@ public sealed class PatternRenderer(IAnsiConsole console)
         ShowMarkdown(ComparisonTitle, path);
     }
 
+    internal static string CategoryDescription(PatternCategory category)
+    {
+        return category switch
+        {
+            PatternCategory.Creational => "Choose how objects are made.",
+            PatternCategory.Structural => "Fit existing objects together.",
+            PatternCategory.Behavioral => "Decide how objects work together.",
+            _ => string.Empty
+        };
+    }
+
+    internal void WriteHeading(string title)
+    {
+        console.Write(new Rule($"[bold cyan]{Markup.Escape(title)}[/]").LeftJustified());
+    }
+
+    internal string MenuLabel(string label, string description)
+    {
+        var width = Markup.Remove(label).Length + MenuSeparator.Length + description.Length + MenuPrefixWidth;
+        return width < console.Profile.Width ? $"{label}[grey]{MenuSeparator}{Markup.Escape(description)}[/]" : label;
+    }
+
+    private static string PatternGuidePath(IPatternExample example)
+    {
+        var folder = CultureInfo.InvariantCulture.TextInfo.ToTitleCase(example.Name).Replace(" ", string.Empty);
+        return Path.Combine(AppContext.BaseDirectory, PatternDirectory, example.Category.ToString(), folder, PatternGuide);
+    }
+
+    private static string? ReadDifficulty(string guide)
+    {
+        var lines = guide.ReplaceLineEndings("\n").Split('\n');
+        var heading = Array.IndexOf(lines, "## Difficulty");
+        if (heading < 0)
+        {
+            return null;
+        }
+
+        var line = lines.Skip(heading + 1).FirstOrDefault(candidate => !string.IsNullOrWhiteSpace(candidate));
+        return line?.Split("**", 3) is [_, { Length: > 0 } difficulty, _] ? difficulty : null;
+    }
+
     private void ShowMarkdown(string title, string path)
+    {
+        var markdown = ReadMarkdown(path);
+        if (markdown is null)
+        {
+            console.MarkupLine($"[red]Could not read the documentation for {Markup.Escape(title)}.[/]");
+            return;
+        }
+
+        WriteHeading(title);
+        console.WriteLine("Scroll up to read the guide. On GitHub you can follow links and see the diagrams.");
+        console.WriteLine();
+
+        var headingStyle = new Style(decoration: Decoration.Bold);
+        var inCodeBlock = false;
+        using var reader = new StringReader(markdown);
+        while (reader.ReadLine() is { } line)
+        {
+            if (line.StartsWith("```", StringComparison.Ordinal))
+            {
+                inCodeBlock = !inCodeBlock;
+            }
+
+            var isHeading = !inCodeBlock && (line.StartsWith("# ", StringComparison.Ordinal) || line.StartsWith("## ", StringComparison.Ordinal));
+            var content = line + Environment.NewLine;
+            console.Write(isHeading ? new Text(content, headingStyle) : new Text(content));
+        }
+
+        console.WriteLine();
+    }
+
+    private static string? ReadMarkdown(string path)
     {
         try
         {
-            var markdown = File.ReadAllText(path);
-            console.Write(new Rule(Markup.Escape(title)).LeftJustified());
-            console.Write(new Text(markdown));
-            console.WriteLine();
+            return File.ReadAllText(path);
         }
         catch (Exception exception) when (exception is IOException or UnauthorizedAccessException)
         {
-            console.MarkupLine($"[red]Could not read the documentation for {Markup.Escape(title)}.[/]");
+            return null;
         }
     }
 

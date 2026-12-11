@@ -166,7 +166,7 @@ Behavioral patterns organize how objects share work and decisions. They help whe
 | Memento | Captures editor state as an opaque snapshot that can be restored later. | 🔴 Advanced | [Editor state restoration](src/DesignPatterns.Console/Patterns/Behavioral/Memento/README.md#step-by-step-execution) | [Lesson](src/DesignPatterns.Console/Patterns/Behavioral/Memento/README.md) | [C# runner](src/DesignPatterns.Console/Patterns/Behavioral/Memento/MementoExample.cs) |
 | Observer | Notifies subscribed displays when a stock price changes. | 🟡 Intermediate | [Stock price notifications](src/DesignPatterns.Console/Patterns/Behavioral/Observer/README.md#step-by-step-execution) | [Lesson](src/DesignPatterns.Console/Patterns/Behavioral/Observer/README.md) | [C# runner](src/DesignPatterns.Console/Patterns/Behavioral/Observer/ObserverExample.cs) |
 | State | Delegates order operations to objects that encode the current lifecycle state. | 🔴 Advanced | [Order lifecycle](src/DesignPatterns.Console/Patterns/Behavioral/State/README.md#step-by-step-execution) | [Lesson](src/DesignPatterns.Console/Patterns/Behavioral/State/README.md) | [C# runner](src/DesignPatterns.Console/Patterns/Behavioral/State/StateExample.cs) |
-| Strategy | Selects interchangeable payment algorithms behind a common contract. | 🟢 Beginner | [Payment processing](src/DesignPatterns.Console/Patterns/Behavioral/Strategy/README.md#step-by-step-execution) | [Lesson](src/DesignPatterns.Console/Patterns/Behavioral/Strategy/README.md) | [C# runner](src/DesignPatterns.Console/Patterns/Behavioral/Strategy/StrategyExample.cs) |
+| Strategy | Switches how payment fees are calculated while keeping checkout the same. | 🟢 Beginner | [Payment processing](src/DesignPatterns.Console/Patterns/Behavioral/Strategy/README.md#step-by-step-execution) | [Lesson](src/DesignPatterns.Console/Patterns/Behavioral/Strategy/README.md) | [C# runner](src/DesignPatterns.Console/Patterns/Behavioral/Strategy/StrategyExample.cs) |
 | Template Method | Keeps document processing in a fixed order while subclasses supply a format-specific step. | 🟡 Intermediate | [Document processing workflow](src/DesignPatterns.Console/Patterns/Behavioral/TemplateMethod/README.md#step-by-step-execution) | [Lesson](src/DesignPatterns.Console/Patterns/Behavioral/TemplateMethod/README.md) | [C# runner](src/DesignPatterns.Console/Patterns/Behavioral/TemplateMethod/TemplateMethodExample.cs) |
 | Visitor | Adds cart calculations through double dispatch across distinct item types. | 🔴 Advanced | [Shopping cart calculations](src/DesignPatterns.Console/Patterns/Behavioral/Visitor/README.md#step-by-step-execution) | [Lesson](src/DesignPatterns.Console/Patterns/Behavioral/Visitor/README.md) | [C# runner](src/DesignPatterns.Console/Patterns/Behavioral/Visitor/VisitorExample.cs) |
 
@@ -248,7 +248,7 @@ Select **Run Example** from a pattern menu, or pass its name to `--run`. Both ro
 
 ## Console Application
 
-The captures below show actual application output. The console displays guides and comparisons as plain Markdown text. Open the linked lesson in GitHub or another Markdown viewer to see its rendered diagrams.
+The captures below show the running application. Category choices explain what each group teaches. Guides and comparisons keep their Markdown text, with headings emphasized. Open the linked lesson on GitHub to see rendered diagrams and follow its links.
 
 ### Main menu
 
@@ -257,7 +257,7 @@ The captures below show actual application output. The console displays guides a
 <details>
 <summary>Category and pattern menus</summary>
 
-The Behavioral category lists its examples. Picking Strategy opens its pattern menu, where you can run it, read its guide, or return to browsing.
+The Behavioral category shows what its examples teach and adds short scenario hints when they fit. Picking Strategy opens a view with its difficulty, learning goal, and example before you choose what to do next.
 
 ![Behavioral category with Chain of Responsibility, Observer, Strategy, and other examples](docs/assets/console/category-menu.png)
 
@@ -288,7 +288,7 @@ Strategy runs the same simulated payment through three algorithms. The fee and t
 <details>
 <summary>Run All Examples and execution summary</summary>
 
-The complete run attempts all registered examples and reports passed and failed counts by category.
+The complete run attempts all registered examples and reports category counts and overall totals. When an example fails, the run shows the reason and the summary names the failed examples.
 
 ![Interactive run-all result with 5 creational, 7 structural, and 11 behavioral passes](docs/assets/console/run-all-summary.png)
 

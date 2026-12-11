@@ -16,9 +16,9 @@ public sealed class InteractiveMenuTests
     private const int BackToMainFromPattern = 3;
 
     [Theory]
-    [InlineData("Strategy")]
-    [InlineData("Chain of Responsibility")]
-    public void CategoryMenuDisplaysTheLiteralGuideAndReturnsThroughBothMenuLevels(string patternName)
+    [InlineData("Strategy", "Beginner")]
+    [InlineData("Chain of Responsibility", "Intermediate")]
+    public void CategoryMenuDisplaysTheLiteralGuideAndReturnsThroughBothMenuLevels(string patternName, string difficulty)
     {
         using var output = new StringWriter();
         var registry = new PatternRegistry();
@@ -33,11 +33,33 @@ public sealed class InteractiveMenuTests
         var screen = output.ToString();
         Assert.Equal(0, exitCode);
         Assert.Contains("Behavioral Patterns (11)", screen);
+        Assert.Contains($"Difficulty: {difficulty}", screen);
+        Assert.Contains("Scroll up to read the guide.", screen);
         Assert.Contains($"# {patternName}", screen);
         Assert.Contains("## Without the Pattern", screen);
         Assert.Contains("[Behavioral](../README.md)", screen);
         Assert.Contains("Back to Category", screen);
         Assert.Contains("Back to Main Menu", screen);
+    }
+
+    [Theory]
+    [InlineData(30, false)]
+    [InlineData(120, true)]
+    public void CategoryMenuShowsScenarioHintsWhenTheyFit(int width, bool showsScenario)
+    {
+        using var output = new StringWriter();
+        var registry = new PatternRegistry();
+        var backToMainFromList = registry.GetByCategory(PatternCategory.Behavioral).Count;
+        var console = CreateConsole(output, BehavioralCategory, backToMainFromList, Exit);
+        console.Profile.Width = width;
+
+        var exitCode = new ConsoleApplication(registry, console).Run([]);
+
+        Assert.Equal(0, exitCode);
+        var screen = output.ToString();
+        Assert.Contains("Choose a pattern or go back.", screen);
+        Assert.Contains("Chain of Responsibility", screen);
+        Assert.Equal(showsScenario, screen.Contains("Payment processing", StringComparison.Ordinal));
     }
 
     [Fact]
