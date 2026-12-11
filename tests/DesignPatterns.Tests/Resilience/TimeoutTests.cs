@@ -54,6 +54,55 @@ public sealed class TimeoutTests
     }
 
     [Fact]
+    public async Task WaitingAfterDeadlineRejectsAPendingRequestAsync()
+    {
+        var clock = new ManualDeadlineClock();
+        using var deadline = new RequestDeadline(Limit, clock, CancellationToken.None);
+        var response = new TaskCompletionSource<decimal>(TaskCreationOptions.RunContinuationsAsynchronously);
+        clock.Advance(Limit + TimeSpan.FromTicks(1));
+
+        try
+        {
+            await Assert.ThrowsAsync<TimeoutException>(() => deadline.WaitAsync(response.Task));
+            Assert.False(response.Task.IsCompleted);
+        }
+        finally
+        {
+            response.SetResult(31m);
+        }
+
+        Assert.Equal(31m, await response.Task);
+    }
+
+    [Theory]
+    [InlineData(0)]
+    [InlineData(1)]
+    public async Task AResponseCompletedAtOrAfterDeadlineCannotBypassTheWaitDeadlineAsync(int ticksPastDeadline)
+    {
+        var clock = new ManualDeadlineClock();
+        using var deadline = new RequestDeadline(Limit, clock, CancellationToken.None);
+        var response = new TaskCompletionSource<decimal>(TaskCreationOptions.RunContinuationsAsynchronously);
+        clock.Advance(Limit + TimeSpan.FromTicks(ticksPastDeadline));
+        response.SetResult(31m);
+
+        await Assert.ThrowsAsync<TimeoutException>(() => deadline.WaitAsync(response.Task));
+
+        Assert.Equal(31m, await response.Task);
+    }
+
+    [Fact]
+    public async Task AResponseCompletedInTimeIsRejectedWhenWaitingStartsAfterDeadlineAsync()
+    {
+        var clock = new ManualDeadlineClock();
+        using var deadline = new RequestDeadline(Limit, clock, CancellationToken.None);
+        var response = Task.FromResult(24m);
+
+        clock.Advance(Limit + TimeSpan.FromTicks(1));
+
+        await Assert.ThrowsAsync<TimeoutException>(() => deadline.WaitAsync(response));
+    }
+
+    [Fact]
     public async Task CallerCancellationPreservesTheCallerTokenAndSignalsTheServiceAsync()
     {
         var clock = new ManualDeadlineClock();
@@ -70,6 +119,21 @@ public sealed class TimeoutTests
         Assert.Equal(caller.Token, cancellation.CancellationToken);
         Assert.True(response.Task.IsCanceled);
         Assert.True(clock.IsScheduled);
+    }
+
+    [Fact]
+    public async Task CallerCancellationTakesPriorityWhenTheDeadlineHasAlsoExpiredAsync()
+    {
+        var clock = new ManualDeadlineClock();
+        using var caller = new CancellationTokenSource();
+        using var deadline = new RequestDeadline(Limit, clock, caller.Token);
+        clock.Advance(Limit);
+        await caller.CancelAsync();
+        var response = Task.FromResult(24m);
+
+        var cancellation = await Assert.ThrowsAnyAsync<OperationCanceledException>(() => deadline.WaitAsync(response));
+
+        Assert.Equal(caller.Token, cancellation.CancellationToken);
     }
 
     [Fact]

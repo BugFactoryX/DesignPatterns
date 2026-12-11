@@ -1,6 +1,6 @@
 # Console application
 
-This project runs the GoF examples through the interactive menu and CLI. Each route uses the same registry and runners.
+Run 38 design patterns across six categories in this Spectre.Console application. Explore 23 classic Gang of Four patterns and 15 modern patterns through the interactive menu or CLI. Each example has a lesson that walks through the design, source code, and output.
 
 | Start with | What it connects |
 | --- | --- |

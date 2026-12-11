@@ -25,6 +25,8 @@ public sealed class RequestDeadline : IDisposable
 
         try
         {
+            // Check the deadline before WaitAsync's completed-task fast path.
+            requestToken.ThrowIfCancellationRequested();
             return await request.WaitAsync(requestToken);
         }
         catch (OperationCanceledException exception)

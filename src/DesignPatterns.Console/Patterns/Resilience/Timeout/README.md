@@ -24,7 +24,11 @@ Await the quote task and show its price. This is straightforward for predictable
 
 ## With the Pattern
 
-`RequestDeadline` starts a single native timer using a `TimeProvider`. It links deadline cancellation with the caller's token and supplies the resulting `RequestToken` to the operation. `Task.WaitAsync` also uses that token so the caller can stop waiting even when the carrier ignores it. The wait reports caller cancellation with the caller's token, reports an elapsed deadline as `TimeoutException`, and preserves unrelated operation failures. [Task.WaitAsync](https://learn.microsoft.com/en-us/dotnet/api/system.threading.tasks.task-1.waitasync?view=net-10.0)
+An absolute deadline fixes the cutoff when the request starts. A relative timeout passed to a wait measures a fresh duration from the start of that wait. `RequestDeadline` starts one native timer at construction using a `TimeProvider`, so every wait shares the same cutoff.
+
+`WaitAsync` rejects a wait that begins at or after the deadline with `TimeoutException`. The same rule applies if the task finished before the deadline and the caller started waiting later. A regular `Task` exposes its completion status. Code that needs to know when it completed must record the completion time separately.
+
+`RequestDeadline` links the deadline and caller cancellation and exposes the linked `RequestToken` to the operation. If both signals are present when the wait begins or when cancellation of the linked request is handled, caller cancellation takes priority. It throws `OperationCanceledException` with the caller's token. For a wait already in progress, `Task.WaitAsync` observes the task's result, its original failure, or cancellation of the wait. [Task.WaitAsync](https://learn.microsoft.com/en-us/dotnet/api/system.threading.tasks.task-1.waitasync?view=net-10.0)
 
 ```csharp
 var clock = new ManualDeadlineClock();
@@ -119,7 +123,7 @@ This simulation moves a one-shot clock from one call site and creates the quote 
 
 ## Practical Exercise
 
-In the late-response scenario, advance the clock one tick less than the limit, complete the quote, and await it. Predict what changes if you advance by the full limit before completing it.
+Advance the manual clock to the deadline, complete the quote, and then call `WaitAsync`. Repeat with a quote completed one tick before the deadline and start the wait one tick after it. Compare both outcomes with starting the wait while the completed quote is still within the deadline.
 
 ## Related Patterns
 
