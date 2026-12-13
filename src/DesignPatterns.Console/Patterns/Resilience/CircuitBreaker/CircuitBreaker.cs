@@ -6,7 +6,8 @@ public sealed class CircuitBreaker
     private readonly TimeSpan _cooldown;
     private readonly Func<DateTimeOffset> _now;
     private int _consecutiveFailures;
-    private DateTimeOffset _openedAt;
+    private DateTimeOffset? _openedAt;
+    private bool _isExecuting;
 
     public CircuitBreaker(int failureLimit, TimeSpan cooldown, Func<DateTimeOffset> now)
     {
@@ -24,14 +25,34 @@ public sealed class CircuitBreaker
     {
         ArgumentNullException.ThrowIfNull(operation);
 
-        if (State == CircuitState.HalfOpen)
+        if (_isExecuting || State == CircuitState.HalfOpen)
         {
             return CircuitOutcome.Blocked;
         }
 
+        _isExecuting = true;
+        try
+        {
+            return ExecuteAttempt(operation);
+        }
+        finally
+        {
+            _isExecuting = false;
+        }
+    }
+
+    private CircuitOutcome ExecuteAttempt(Func<bool> operation)
+    {
         if (State == CircuitState.Open)
         {
-            if (_now() - _openedAt < _cooldown)
+            var now = _now();
+            if (_openedAt is not { } openedAt)
+            {
+                _openedAt = now;
+                return CircuitOutcome.Blocked;
+            }
+
+            if (now - openedAt < _cooldown)
             {
                 return CircuitOutcome.Blocked;
             }
@@ -48,7 +69,14 @@ public sealed class CircuitBreaker
         {
             if (State == CircuitState.HalfOpen)
             {
-                Open();
+                try
+                {
+                    Open();
+                }
+                catch
+                {
+                    // The original probe exception takes precedence over a clock failure.
+                }
             }
 
             throw;
@@ -73,7 +101,8 @@ public sealed class CircuitBreaker
     private void Open()
     {
         _consecutiveFailures = 0;
-        _openedAt = _now();
+        _openedAt = null;
         State = CircuitState.Open;
+        _openedAt = _now();
     }
 }

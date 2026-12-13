@@ -10,6 +10,10 @@ An order dispatcher loads an order by number, marks it as ready, and saves the r
 
 🟡 **Intermediate**. Follow a use case through an interface into a store.
 
+## Prerequisites
+
+Know how to pass an interface implementation into a constructor and look up a value in a typed collection. Follow how the dispatch service finds and saves orders by number through the same contract. [Dependency injection](../../../../../docs/LEARNING_GUIDE.md#dependency-injection)
+
 ## Intent
 
 Give business code a feature-specific way to retrieve and save orders.

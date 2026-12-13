@@ -10,6 +10,10 @@ Checkout creates an order, reserves inventory, takes payment, and confirms the o
 
 🔴 **Advanced**. Track how a failed checkout step changes the sequence of business actions.
 
+## Prerequisites
+
+Know how enums identify steps, how records carry results, and how a list preserves execution order. Review Unit of Work for rollback, then follow how compensating actions undo completed checkout steps in reverse order and how the saga reports a failed compensation. [Unit of Work](../../Application/UnitOfWork/README.md) · [Modern lesson order](../../../../../docs/LEARNING_GUIDE.md#modern-lesson-order)
+
 ## Intent
 
 Coordinate independently committed business steps and define the compensating work that a later failure triggers.

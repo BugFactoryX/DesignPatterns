@@ -8,8 +8,8 @@ The project groups pattern tests the same way as the source. It also checks the 
 | [Structural](Structural/README.md) | Delegation, wrappers, tree totals, and shared data. |
 | [Behavioral](Behavioral/README.md) | Routing, state changes, replaceable algorithms, and notification order. |
 | [Application & Data](Application/README.md) | Creation choices, expected outcomes, commit boundaries, queries, and cache invalidation. |
-| [Resilience](Resilience/README.md) | Bounded retries, cooldown, and controlled recovery. |
-| [Integration](Integration/README.md) | Topic-based event delivery and subscription changes. |
+| [Resilience](Resilience/README.md) | Retry scheduling and attempt limits, circuit cooldown and re-entry, timeout deadlines and cancellation, and bulkhead capacity and slot reuse. |
+| [Integration](Integration/README.md) | Topic routing and subscriptions, outbox commits and redelivery, inbox deduplication and retry, and saga compensation order and outcomes. |
 | [Common](Common/README.md) | Catalog consistency, command results, and how learners move through the menu. |
 | [GlobalUsings.cs](GlobalUsings.cs) | Imports the type namespaces and xUnit for this project. |
 

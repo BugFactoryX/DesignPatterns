@@ -29,6 +29,64 @@ public sealed class TransactionalOutboxTests
     }
 
     [Fact]
+    public void CommitCallbackRejectsNestedOrderSaveAndBothOrdersCanBeRetried()
+    {
+        Action? nestedWrite = null;
+        var store = new OrderOutboxStore(() => nestedWrite?.Invoke());
+        var nestedOrder = Order with { Number = Order.Number + 1 };
+        const int nestedMessageId = MessageId + 1;
+        nestedWrite = () =>
+        {
+            nestedWrite = null;
+            store.SaveOrder(nestedOrder, nestedMessageId);
+        };
+
+        Assert.Throws<InvalidOperationException>(() => store.SaveOrder(Order, MessageId));
+
+        Assert.Empty(store.Orders);
+        Assert.Empty(store.PendingMessages);
+
+        store.SaveOrder(Order, MessageId);
+        store.SaveOrder(nestedOrder, nestedMessageId);
+
+        Assert.Equal([Order, nestedOrder], store.Orders);
+        Assert.Equal(
+            [
+                new OrderPlaced(MessageId, Order.Number, Order.Destination),
+                new OrderPlaced(nestedMessageId, nestedOrder.Number, nestedOrder.Destination)
+            ],
+            store.PendingMessages);
+    }
+
+    [Fact]
+    public void CommitCallbackRejectsNestedPublishedMarkerAndKeepsTheMessagePending()
+    {
+        Action? nestedWrite = null;
+        var store = new OrderOutboxStore(() => nestedWrite?.Invoke());
+        var deliveries = new List<OrderPlaced>();
+        var relay = new OutboxRelay(store, deliveries.Add);
+        store.SaveOrder(Order, MessageId);
+        var message = new OrderPlaced(MessageId, Order.Number, Order.Destination);
+        var next = Order with { Number = Order.Number + 1 };
+        nestedWrite = () =>
+        {
+            nestedWrite = null;
+            relay.PublishPending();
+        };
+
+        Assert.Throws<InvalidOperationException>(() => store.SaveOrder(next, MessageId + 1));
+
+        Assert.Equal(Order, Assert.Single(store.Orders));
+        Assert.Equal(message, Assert.Single(store.PendingMessages));
+        Assert.Equal(message, Assert.Single(deliveries));
+
+        relay.PublishPending();
+
+        Assert.Equal([message, message], deliveries);
+        Assert.Empty(store.PendingMessages);
+    }
+
+    [Fact]
     public void PublicationFailureLeavesTheMessagePendingUntilARetrySucceeds()
     {
         var store = new OrderOutboxStore();

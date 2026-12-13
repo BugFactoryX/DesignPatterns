@@ -10,6 +10,10 @@ A checkout can print the same receipt in a readable layout or a compact one. One
 
 🟢 **Beginner**. Follow one selection from a format to an object.
 
+## Prerequisites
+
+Know how constructors create objects, how an interface defines a shared contract, and how an enum and a switch expression select an implementation. Read Factory Method first if you want to compare a subclass's creation method with this lesson's single factory. [Factory Method](../../Creational/FactoryMethod/README.md) · [Interfaces and polymorphism](../../../../../docs/LEARNING_GUIDE.md#interfaces-and-polymorphism)
+
 ## Intent
 
 Centralize the choice of which formatter to construct.

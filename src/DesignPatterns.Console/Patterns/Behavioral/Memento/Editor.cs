@@ -8,6 +8,7 @@ public sealed class Editor
 
     public void ReplaceText(string text)
     {
+        ArgumentNullException.ThrowIfNull(text);
         Text = text;
         Cursor = text.Length;
     }
@@ -32,5 +33,8 @@ public sealed class Editor
         Cursor = snapshot.Cursor;
     }
 
-    private sealed record Snapshot(Editor Owner, string Text, int Cursor) : IEditorMemento;
+    private sealed record Snapshot(Editor Owner, string Text, int Cursor) : IEditorMemento
+    {
+        public override string ToString() => nameof(Snapshot);
+    }
 }

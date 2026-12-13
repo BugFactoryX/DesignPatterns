@@ -10,6 +10,10 @@ An order registration consumes inventory. The demonstration stages related chang
 
 🟡 **Intermediate**. Trace what becomes visible at the commit boundary.
 
+## Prerequisites
+
+Be comfortable with `List<T>` and records when reading the pending orders and the store snapshot. Read Repository first to see how individual saves work, then follow how this lesson stages orders and commits them as a batch or discards pending work. [Repository](../Repository/README.md) · [Composition and encapsulation](../../../../../docs/LEARNING_GUIDE.md#composition-and-encapsulation)
+
 ## Intent
 
 Commit connected orders and stock changes as one unit.

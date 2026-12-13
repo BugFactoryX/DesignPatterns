@@ -63,8 +63,17 @@ public sealed class PatternRenderer(IAnsiConsole console)
             console.MarkupLine($"[bold]Scenario: {Markup.Escape(example.Scenario)}[/]");
             await example.RunAsync(console.WriteLine, cancellationToken);
         }
-        catch (Exception exception) when (exception is not OperationCanceledException cancellation ||
-            cancellation.CancellationToken != cancellationToken || !cancellationToken.IsCancellationRequested)
+        catch (OperationCanceledException cancellation)
+            when (cancellationToken.IsCancellationRequested && cancellation.CancellationToken.IsCancellationRequested)
+        {
+            if (cancellation.CancellationToken == cancellationToken)
+            {
+                throw;
+            }
+
+            throw new OperationCanceledException(cancellation.Message, cancellation, cancellationToken);
+        }
+        catch (Exception exception)
         {
             console.MarkupLine($"[red]Example failed:[/] {Markup.Escape(exception.Message)}");
             return false;

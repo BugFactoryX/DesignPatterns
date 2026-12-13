@@ -10,6 +10,10 @@ A shipping desk publishes a dispatch event. Warehouse and customer subscribers r
 
 🟡 **Intermediate**. Follow an event from its producer through a topic.
 
+## Prerequisites
+
+Be comfortable passing an `Action<T>` callback and using an enum and a record to represent a typed topic and its message. Read Observer first to see how multiple listeners receive a notification, then follow how the broker routes messages by topic. [Observer](../../Behavioral/Observer/README.md) · [Coupling and cohesion](../../../../../docs/LEARNING_GUIDE.md#coupling-and-cohesion)
+
 ## Intent
 
 Send events through an intermediary so publishers and subscribers can evolve independently.

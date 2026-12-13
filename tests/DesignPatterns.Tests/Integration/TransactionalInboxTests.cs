@@ -57,6 +57,59 @@ public sealed class TransactionalInboxTests
     }
 
     [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public void CommitCallbackRejectsNestedWriteAndAllowsRetry(bool restockDuringCommit)
+    {
+        Action? nestedWrite = null;
+        var inbox = new FulfillmentInbox(availableUnits: 5, () => nestedWrite?.Invoke());
+        var message = new FulfillmentMessage(MessageId: 704, Quantity: 2);
+        var nestedMessage = new FulfillmentMessage(MessageId: 705, Quantity: 1);
+        nestedWrite = () =>
+        {
+            nestedWrite = null;
+            if (restockDuringCommit)
+            {
+                inbox.Restock(10);
+            }
+            else
+            {
+                var nestedOutcome = inbox.Process(nestedMessage);
+                Assert.Equal(InboxOutcome.Applied, nestedOutcome);
+            }
+        };
+
+        Assert.Throws<InvalidOperationException>(() => inbox.Process(message));
+
+        Assert.Equal(5, inbox.AvailableUnits);
+        Assert.Equal(0, inbox.ProcessedMessages);
+
+        var retry = inbox.Process(message);
+
+        Assert.Equal(InboxOutcome.Applied, retry);
+        Assert.Equal(3, inbox.AvailableUnits);
+        Assert.Equal(1, inbox.ProcessedMessages);
+    }
+
+    [Fact]
+    public void CommitCallbackCanProcessAMessageInAnotherInbox()
+    {
+        var message = new FulfillmentMessage(MessageId: 704, Quantity: 2);
+        var otherInbox = new FulfillmentInbox(availableUnits: 5);
+        InboxOutcome? otherOutcome = null;
+        var inbox = new FulfillmentInbox(availableUnits: 4, () => otherOutcome = otherInbox.Process(message));
+
+        var outcome = inbox.Process(message);
+
+        Assert.Equal(InboxOutcome.Applied, outcome);
+        Assert.Equal(InboxOutcome.Applied, otherOutcome);
+        Assert.Equal(2, inbox.AvailableUnits);
+        Assert.Equal(1, inbox.ProcessedMessages);
+        Assert.Equal(3, otherInbox.AvailableUnits);
+        Assert.Equal(1, otherInbox.ProcessedMessages);
+    }
+
+    [Theory]
     [InlineData(0, 1)]
     [InlineData(701, 0)]
     public void InvalidMessagesLeaveTheInboxUnchanged(int messageId, int quantity)

@@ -41,13 +41,13 @@ The registry constructs one runner per pattern explicitly. Its read-only list is
 
 Each runner provides scenario metadata, assembles new objects for the demonstration, and writes plain-text lines through the supplied `Action<string>` delegate. The renderer awaits `RunAsync` and passes the caller's token through menus, guide reads, and example execution. Timeout and Bulkhead await the work they coordinate. Synchronous examples use the same contract through a default implementation that checks cancellation before calling their existing `Run`. The top-level CLI relies on normal terminal process interruption. [IPatternExample](../src/DesignPatterns.Console/Common/IPatternExample.cs) · [ISynchronousPatternExample](../src/DesignPatterns.Console/Common/ISynchronousPatternExample.cs)
 
-The entry point and presentation own the Spectre.Console dependency. Each of the 38 pattern lessons assembles its own collaborators. Integration examples illustrate delivery and compensation within one process. [Integration patterns](../src/DesignPatterns.Console/Patterns/Integration/README.md)
+The entry point and presentation own the Spectre.Console dependency. The 38 lessons each assemble their own collaborators. Application and integration lessons demonstrate persistence, messaging, and compensation using local objects and in-memory state. The executable runs offline. [Console project](../src/DesignPatterns.Console/DesignPatterns.Console.csproj) · [Integration patterns](../src/DesignPatterns.Console/Patterns/Integration/README.md)
 
 The [project file](../src/DesignPatterns.Console/DesignPatterns.Console.csproj) copies guides into both build and publish output. The renderer forms the folder name with invariant title casing and removes spaces and hyphens. Chain of Responsibility uses `ChainOfResponsibility`, Cache-Aside uses `CacheAside`, and CQRS retains its uppercase name. It uses the category and the application output directory to find the guide, and reads the shared comparisons from `Docs/PATTERN_COMPARISON.md`.
 
 The pattern menu reads the difficulty from the packaged lesson when it is available. The renderer prints the complete Markdown text with emphasized headings. Use GitHub to render diagrams and follow links. The tests compare the documented output with the runner's actual output.
 
-[Directory.Build.props](../Directory.Build.props) owns the target framework, nullable context, and implicit-import setting. Each project declares its imports in its own file. [Console imports](../src/DesignPatterns.Console/GlobalUsings.cs) · [Test imports](../tests/DesignPatterns.Tests/GlobalUsings.cs)
+[global.json](../global.json) selects the SDK. [Directory.Build.props](../Directory.Build.props) owns the target framework, nullable context, and implicit-import setting. Each project declares its pinned packages and imports. [Console project and imports](../src/DesignPatterns.Console/README.md) · [xUnit project](../tests/DesignPatterns.Tests/DesignPatterns.Tests.csproj) · [Test imports](../tests/DesignPatterns.Tests/GlobalUsings.cs)
 
 ## Add or change a pattern
 

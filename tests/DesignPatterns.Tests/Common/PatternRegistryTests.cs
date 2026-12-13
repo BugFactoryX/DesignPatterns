@@ -73,4 +73,32 @@ public sealed class PatternRegistryTests
 
         Assert.Throws<ArgumentException>(() => new PatternRegistry(examples));
     }
+
+    [Theory]
+    [InlineData("")]
+    [InlineData("\t\u00a0 ")]
+    [InlineData(" Pattern")]
+    [InlineData("Pattern\t")]
+    [InlineData("\u00a0Pattern\u2003")]
+    public void RegistrationRejectsEmptyOrUntrimmedNames(string name)
+    {
+        IPatternExample[] examples = [new NamedExample(name)];
+
+        var exception = Assert.Throws<ArgumentException>(() => new PatternRegistry(examples));
+
+        Assert.Equal("examples", exception.ParamName);
+    }
+
+    private sealed class NamedExample(string name) : ISynchronousPatternExample
+    {
+        public string Name { get; } = name;
+
+        public string Description => "Verifies a supplied pattern name.";
+
+        public string Scenario => "Registering an example by name";
+
+        public PatternCategory Category => PatternCategory.Creational;
+
+        public void Run(Action<string> writeLine) => writeLine(Name);
+    }
 }

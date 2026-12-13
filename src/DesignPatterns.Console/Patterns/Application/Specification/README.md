@@ -10,6 +10,10 @@ The shipping desk lists paid orders for one region. A specification names a cond
 
 🟡 **Intermediate**. Combine conditions and read the sets they match.
 
+## Prerequisites
+
+Know how a `Func<T, bool>` predicate and LINQ's `Where` filter a collection. Practice combining conditions with `&&` and `||` so you can follow rules that check payment status, destination region, or both. [Composition and encapsulation](../../../../../docs/LEARNING_GUIDE.md#composition-and-encapsulation)
+
 ## Intent
 
 Compose named business conditions from smaller reusable rules.

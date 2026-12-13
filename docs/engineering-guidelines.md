@@ -1,6 +1,6 @@
 # DesignPatterns engineering guidelines
 
-[AGENTS.md](../AGENTS.md) defines execution boundaries, rule precedence, and task routing. This document contains the detailed rules. Use the repository's [editor settings](../.editorconfig) and [build properties](../Directory.Build.props).
+[AGENTS.md](../AGENTS.md) defines execution boundaries, rule precedence, and task routing. This document is the canonical source for detailed engineering rules. Use the repository's [editor settings](../.editorconfig) and [build properties](../Directory.Build.props).
 
 ## Development governance
 
@@ -16,17 +16,28 @@
 
 ### Planning
 
-Scale the analysis to the change. For routine edits, trace the affected code, dependencies, and behavior. Before substantial structural, security, or contract changes, identify affected callers, data, and deployment paths and confirm developer approval for the scope. Follow [REF](#structural-changes-and-reference-integrity), [SEC](#security-credentials-and-data), and [STOP_REQUIRED](../AGENTS.md#stop_required) where applicable.
+Trace the affected code, behavior, dependencies, and tests. Use [STRUCT-008](#project-structure-and-folder-organization) for structural plans and [REF](#structural-changes-and-reference-integrity) for reference checks. Apply [SEC](#security-credentials-and-data) to data and permission changes.
 
-Use [STRUCT-008](#project-structure-and-folder-organization) to determine when a directory plan is required and what it must cover.
+- For C# changes, identify affected [imports](#global-usings) and dependency boundaries, required results, and ownership and timing of side effects, including validation. Apply [METHOD-009 and METHOD-010](#c-coding-standards) and [TYPE-009](#strong-typing-and-magic-values).
+- For asynchronous work, identify native APIs, token and timeout owners, and background task lifecycles. Resolve any exception before implementation under [ASYNC](#async-and-cancellation-management).
+- For collection changes, identify the existing model and contract. Evaluate a typed list first and record the reason for a specialized collection under [COLL](#collections-and-code-simplicity).
+- For configuration or resource changes, trace the effective build settings, consumer and validation path, and packaged files. See [configuration](#configuration-hard-rules) and [architecture](ARCHITECTURE.md).
 
-For planned asynchronous work, identify the native APIs, token and timeout owners, and any background task lifecycle under the [ASYNC rules](#async-and-cancellation-management). Raise any required execution exception before implementing it. For C# changes, identify the owning project's [global imports](#global-usings) and check affected imports and dependency boundaries.
+### Risk-based workflow
 
-When planning C# changes, identify which results the code must consume and which component and lifecycle own each side effect. For configuration validation, verify when validation runs on the affected host or command path. Apply [METHOD-009 and METHOD-010](#c-coding-standards) and [TYPE-009](#strong-typing-and-magic-values).
+- **GOV-007 — Risk and approval.** Choose the highest applicable mode by impact on behavior, contracts, architecture, dependencies, data, security, or operations. Reassess when scope or evidence changes. Apply [HARD rules](../AGENTS.md#hard-rules) and [STOP_REQUIRED](../AGENTS.md#stop_required) in every mode.
 
-When planning collection changes, identify the existing model, collection contract, and required behavior. Evaluate a typed list first and record the reason for any specialized collection under the [collection rules](#collections-and-code-simplicity).
+| Mode | When it applies | Work and verification |
+| --- | --- | --- |
+| LIGHT | Clear, local, reversible work such as a guide correction or an isolated fix. | Confirm scope and paths, use the existing approach, and check the diff and focused evidence. |
+| STANDARD | Ordinary features, bug fixes, refactoring, or coordinated changes within the approved architecture. | Identify affected callers and contracts. Outline the change and acceptance checks. Run relevant checks and review the diff. Obtain a decision when the requirements, authorized scope, or a governing rule requires one. |
+| STRICT | Changes to architecture, durable public contracts, or critical behavior, security, or operations. | Document current behavior, alternatives, affected callers and data, verification, and rollout or rollback implications. Obtain explicit developer approval for the plan and scope before implementation. Verify affected paths and obtain independent review and developer sign-off before landing the change. |
 
-Check the effective build configuration and the packaged Markdown paths when making build or resource changes. The [architecture guide](ARCHITECTURE.md) shows those ownership boundaries.
+Use the [verification requirements](#verification-and-review) for the applicable commands and review criteria. Routine, reversible implementation details inside approved scope stay with the implementer.
+
+### Blocked actions
+
+- **GOV-008 — Blocked actions.** Apply the triggers in [root AGENTS.md](../AGENTS.md#stop_required). Report `STOP_REQUIRED` with the reason, affected action and paths, applicable rules or permissions, verified facts, unresolved facts, and the decision needed. Include viable options and their impact where a decision can unblock the work. For a protected resource, report the exact blocker and identify the owning component. Resume the affected action only after the actual blocker is resolved under the governing rule.
 
 ## C# coding standards
 
@@ -57,6 +68,7 @@ Check the effective build configuration and the packaged Markdown paths when mak
 
 ### Naming and LINQ
 
+- Prefer the simplest design that a reader can trace from input to outcome. Apply KISS and YAGNI to the current requirement, DRY to repeated behavior with the same responsibility, and SOLID where a real responsibility or dependency boundary benefits. Use a pattern when it solves the problem or is the subject of the lesson. Introducing CQRS, MediatR, new layers, or extra project and folder structure requires a present need under [ARCH-003](#architecture-and-dependency-boundaries) and [STRUCT-007](#project-structure-and-folder-organization).
 - Use descriptive names for types, methods, and variables. Name methods for the operation they perform. Avoid meaningless abbreviations, single-letter names that obscure intent, and generic class names without a recognizable responsibility.
 - For LINQ and other collection operations, apply [COLL-005](#collections-and-code-simplicity).
 
@@ -93,15 +105,16 @@ These rules apply to collection code throughout the repository.
 - **ASYNC-002 — CancellationToken Propagation.** Accept a `CancellationToken` on cancellable asynchronous operations and pass it to every supporting call in the execution chain. Use `CancellationToken.None` or a default token only with a specific justification. Reuse the caller's token unless a separate cancellation scope is needed.
 - **ASYNC-003 — Critical Finalization & Cleanup.** Keep state consistent if the caller cancels. Confine work that must outlast caller cancellation to justified finalization, such as persisting changed authentication state, closing a session, removing credentials, releasing resources, or reconciling local state after a completed external action. Make the reason explicit and use an independent `CancellationTokenSource` with a bounded timeout for this I/O when possible. Keep normal business operations and ordinary HTTP calls on the caller's cancellation path.
 - **ASYNC-004 — Timeout Management.** Give external communication and long-running operations appropriate time limits. Coordinate deadlines across layers to avoid competing timers. Justify timeout values and avoid hardcoded values that lack a reason. Apply the [CONFIG rules](#configuration-hard-rules) when configuring timeouts. Distinguish timeouts from caller cancellation where possible.
-- **ASYNC-005 — Cancellation & Exception Handling.** When handling `OperationCanceledException` or `TaskCanceledException`, identify whether the caller, a deadline, or another source caused the cancellation. Preserve the cancellation outcome and complete the required cleanup under [ASYNC-003](#async-and-cancellation-management). Do not report cancellation as a generic system error or a success, and do not retry an operation cancelled by the caller.
+- **ASYNC-005 — Cancellation & Exception Handling.** When handling `OperationCanceledException` or `TaskCanceledException`, distinguish observed cancellation signals from a cause established by reliable evidence. A signalled token shows that cancellation was requested for that token. Apply the operation's documented precedence when deciding the outcome from overlapping signals. Distinguish caller cancellation, independent internal cancellation, deadline expiry, and execution faults. Preserve the applicable cancellation outcome and execution faults with their diagnostics, and complete the required cleanup under [ASYNC-003](#async-and-cancellation-management). Do not report cancellation as a generic system error or a success, and do not retry an operation cancelled by the caller.
 - **ASYNC-006 — Resource Lifetime.** Make ownership and disposal of cancellation sources, streams, HTTP resources, and other disposables explicit. A background operation must have an owner that observes completion and failures, controls cancellation, and coordinates shutdown. Avoid unobserved fire-and-forget work.
 
 ## Architecture and dependency boundaries
 
-- **ARCH-001 — Dependency direction.** Keep pattern logic independent of presentation and other patterns. Use Spectre.Console in presentation components and pattern runners. Presentation consumes Common's contracts and catalog. The composition root can reference concrete implementations to assemble the application. The test project references the console project. Keep the [solution](../DesignPatterns.slnx) and project references aligned with these boundaries.
+- **ARCH-001 — Dependency direction.** Keep pattern logic independent of presentation and other patterns. Startup creates the Spectre.Console instance, and presentation owns all rendering. Runners report plain text through the supplied line writer. Presentation consumes Common's contracts and catalog. The composition root can reference concrete implementations to assemble the application. The test project references the console project. Keep the [solution](../DesignPatterns.slnx) and project references aligned with these boundaries.
 - **ARCH-002 — Logic and composition ownership.** Keep behavior and decisions in the owning pattern. Presentation owns CLI and menu routing, terminal output, and packaged document display. `Program.cs` starts the application. `PatternRegistry` owns the explicit catalog. Validate configuration and input at the component and lifecycle that consume them.
 - **ARCH-003 — Architectural boundaries.** Introduce layers, interfaces, abstractions, and intermediary classes only when a distinct responsibility or boundary justifies them. Use [METHOD-005](#c-coding-standards) for classes and wrappers, and preserve [authorized public contracts](../AGENTS.md#hard-rules). The roles needed to demonstrate a pattern are distinct responsibilities.
 - **ARCH-004 — Application entry points.** Keep the executable entry point focused on initializing and starting the application. Place CLI parsing, resource loading, and presentation policy with their owners under [STRUCT-001 and STRUCT-007](#project-structure-and-folder-organization).
+- **ARCH-005 — Shared ownership.** Reuse the owning component and one implementation of each shared behavior. Keep unrelated lessons self-contained. Share a typed contract where consumers perform the same operation across a real boundary. Keep configuration with its owner under [CONFIG-002](#configuration-hard-rules).
 
 ### Data contracts
 
@@ -116,6 +129,8 @@ These rules apply to collection code throughout the repository.
 - **MAP-003 — Framework approval.** Obtain separate, explicit developer approval before introducing a mapping framework.
 
 ## Configuration HARD rules
+
+The tracked settings select the SDK, control the build and packages, configure the editor, and define CI. Apply the environment-variant and .NET Options conventions only if a future change authorizes a component that uses them.
 
 - **CONFIG-001 — New files.** Follow the [HARD approval rule](../AGENTS.md#hard-rules) for every new configuration file, including JSON, YAML, `.config`, `appsettings` variants, environment overrides, and `.disabled` or `.example` files.
 - **CONFIG-002 — Ownership.** Put shared MSBuild properties in [Directory.Build.props](../Directory.Build.props), and SDK selection in [global.json](../global.json). Project files own pinned stable package references, test settings, and the console's documentation items. Verify Markdown resource paths at build and publish time. If a runtime settings file is approved, keep its model and loader with the owning component and preserve source and published paths.
@@ -165,8 +180,7 @@ Before a structural change, trace affected references and assess the impact on d
 ## Documentation and agent instructions
 
 - Maintain documentation from the actual source and check referenced paths as the repository changes. Update canonical documents for durable engineering and architecture knowledge. Keep ticket notes, one-off plans, and redundant component READMEs out of the permanent documentation. Preserve the educational guides that belong with each pattern.
-- Keep one canonical definition per rule. Use [AGENTS.md](../AGENTS.md) as the repository entry point and keep the [Copilot entry point](../.github/copilot-instructions.md) limited to navigation.
-- Add a nested `AGENTS.md` only when a directory needs specific rules. Keep it scoped to those local requirements.
+- **GOV-009 — Canonical rules and scoped loading.** Keep each mandatory rule in one owning document and cite its ID or exact location elsewhere. Follow [root task routing](../AGENTS.md#task-routing) to load only relevant rules for all affected paths. Add nested instructions for directory-specific needs and keep [agent entry points](AGENT_COMPATIBILITY.md) focused on reaching the shared rules.
 - Follow the [pattern template](PATTERN_TEMPLATE.md) and check participants, C# snippets, UML, and expected output against the implementation.
 
 ## Verification and review
@@ -175,15 +189,17 @@ The Markdown rules define compliance. Planning, implementation, and review apply
 
 - **GOV-005 — Compliance checks.** Check the affected code against the current applicable governance rules during every implementation and code review. Cite the specific rule ID for each reported deviation. For an existing rule without an ID, cite its exact source location.
 - **GOV-006 — Rule integrity.** Do not weaken or change an existing governance rule to make an implementation that violates it appear compliant. Apply [GOV-002](#greenfield-development-policy) to resolve or report the deviation.
+- **TEST-001 — Coverage.** Verify changed behavior with deterministic tests for representative success and applicable invalid-input, failure, and failure-isolation cases. Use the [test scope](../tests/DesignPatterns.Tests/AGENTS.md) for fixture and execution conventions.
+- **TEST-002 — Outcome attribution.** Attribute a failure to the stage supported by the evidence, such as compilation, a pattern runner, CLI dispatch, or guide lookup. Report an unresolved stage or outcome as unverified and record the evidence that is missing.
+- **TEST-003 — Evidence boundaries.** Use runner tests to verify example behavior. Exercise the affected CLI or menu path when claiming entry-point behavior. Verify build or publish output when claiming packaged guides resolve there.
 - Inspect the whole change against scope, existing behavior, configuration ownership, dependency boundaries, and user work. Run `git diff --check` and check new files separately if they are untracked. Verify local documentation links when they change.
 - For code changes, build [DesignPatterns.slnx](../DesignPatterns.slnx) with the documented SDK and run the relevant tests and examples. Check startup, CLI and interactive behavior, and build and publish resources when their paths are affected. For documentation-only changes, check links and examples and record which runtime checks were applicable. For structural changes, apply the [REF-006 completion checks](#structural-changes-and-reference-integrity).
-- For project and folder layout changes, verify the affected paths, component placement, and namespaces against the approved layout and the [STRUCT rules](#project-structure-and-folder-organization).
+- For layout changes, apply [STRUCT-008](#project-structure-and-folder-organization) to affected paths, component placement, and namespaces.
 - For configuration changes, verify effective SDK and MSBuild properties, the loading or binding path, and the build and publish behavior. If runtime JSON exists, check compatibility, typed models, section names, and rejection of invalid input.
 - For async or security changes, verify completion, cancellation, timeout, cleanup, and failure handling as applicable. Verify rejection of unauthorized data or actions. Use [ASYNC](#async-and-cancellation-management) and [SEC](#security-credentials-and-data) to select the checks.
 - For C# changes, perform the project-level import checks in [USING-005](#global-usings).
 - For collection changes and code reviews, verify the collection's contract and behavior using the [COLL-007 review checklist](#collections-and-code-simplicity).
-- For every C# implementation and code review, apply [METHOD-009 and METHOD-010](#c-coding-standards) and the [TYPE-008 review checklist](#strong-typing-and-magic-values). Check discard assignments, unused locals and fields, unjustified declarations, ignored relevant return values, dropped tasks, validation triggered as a side effect, unjustified DI service resolution, and artificial compiler warning suppression. Classify other uses of `_` by their C# syntax before reporting a finding under [GOV-005](#verification-and-review). Verify existing wire values and localized error messages where affected.
-- For project and folder layout changes, apply the [STRUCT-008 review criteria](#project-structure-and-folder-organization).
+- For every C# implementation and review, apply [METHOD-009 and METHOD-010](#c-coding-standards) and [TYPE-008](#strong-typing-and-magic-values). Verify affected wire values and user-facing messages.
 - In configuration reviews, check ownership, file reuse and approval, sensitive data, and the typed options and direct binding conventions when those features exist. Apply the [CONFIG rules](#configuration-hard-rules).
 - In async reviews, trace execution, token propagation, timeout and task ownership, exception handling, and resource lifetime under [ASYNC](#async-and-cancellation-management). In security reviews, check credential ownership, diagnostic redaction, data transfers, and deterministic validation under [SEC](#security-credentials-and-data).
 - Check dependency direction, business contracts, and conversions against [ARCH](#architecture-and-dependency-boundaries), [DTO](#data-contracts), and [MAP](#mapping). Check impact analysis and verification for structural changes against [REF](#structural-changes-and-reference-integrity).

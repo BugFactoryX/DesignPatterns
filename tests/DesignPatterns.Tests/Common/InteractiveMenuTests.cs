@@ -119,6 +119,28 @@ public sealed class InteractiveMenuTests
     }
 
     [Fact]
+    public async Task LinkedCallerCancellationLeavesTheMenuWithoutAnExampleFailureAsync()
+    {
+        using var output = new StringWriter();
+        using var caller = new CancellationTokenSource();
+        var example = new AsyncExample(async token =>
+        {
+            using var linked = CancellationTokenSource.CreateLinkedTokenSource(token);
+            await caller.CancelAsync();
+            linked.Token.ThrowIfCancellationRequested();
+        });
+        var console = CreateConsole(output, SingleCategoryAllPatterns, FirstPattern, RunExample);
+        var app = new ConsoleApplication(new PatternRegistry([example]), console);
+
+        var cancellation = await Assert.ThrowsAnyAsync<OperationCanceledException>(
+            () => app.RunAsync([], caller.Token));
+
+        Assert.Equal(caller.Token, cancellation.CancellationToken);
+        Assert.Equal(caller.Token, example.ObservedToken);
+        Assert.DoesNotContain("Example failed:", output.ToString());
+    }
+
+    [Fact]
     public async Task InteractiveRunWritesTheRealExampleToTheSuppliedConsoleAsync()
     {
         using var output = new StringWriter();

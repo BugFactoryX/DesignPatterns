@@ -10,6 +10,10 @@ A shipping quote provider starts failing. The circuit pauses calls, then admits 
 
 🟡 **Intermediate**. Trace failures and recovery through three states.
 
+## Prerequisites
+
+Know how an enum represents state and how a delegate and `DateTimeOffset` let the example advance its clock. Read Retry first, then follow how consecutive failures open the circuit, how the cooldown works, and when a recovery probe can run. [Retry](../Retry/README.md) · [Modern lesson order](../../../../../docs/LEARNING_GUIDE.md#modern-lesson-order)
+
 ## Intent
 
 Protect a failing dependency while leaving a controlled route to recovery.
@@ -28,7 +32,9 @@ Call the provider on every quote request and return its result. Once repeated fa
 
 ## With the Pattern
 
-CircuitBreaker counts consecutive expected failures while Closed. It becomes Open at the threshold and blocks calls during the cooldown. The next call enters HalfOpen and runs a single probe. Success closes the circuit. A failed or throwing probe opens it again. The demonstration uses a clock advanced by the runner and synchronous state scoped to one breaker.
+CircuitBreaker counts consecutive expected failures while Closed. It becomes Open at the threshold and blocks calls during the cooldown. The next call enters HalfOpen and runs a single probe. Success closes the circuit. A failed or throwing probe opens it again. The demonstration uses a clock advanced by the runner and synchronous state scoped to one breaker. A nested call on the same breaker returns `Blocked` immediately. Only the outer attempt contributes to the state and failure count. Different breakers can execute independently.
+
+A failed clock read leaves the circuit Open. When the opening time is unknown, the next successful read starts a full cooldown. If the probe and the clock both throw while reopening, the probe's original exception and stack trace reach the caller. A standalone clock failure propagates from the call that reads the clock.
 
 ```csharp
 var now = DateTimeOffset.UnixEpoch;
@@ -75,7 +81,7 @@ Probe result: Succeeded, circuit Closed
 
 ## Unit Tests Explained
 
-The tests cover opening at the threshold, blocking without executing the operation, one probe, reset after success, and reopening after a failed or throwing probe. [CircuitBreakerTests.cs](../../../../../tests/DesignPatterns.Tests/Resilience/CircuitBreakerTests.cs)
+The tests cover opening at the threshold, blocking without executing the operation, one probe, reset after success, and reopening after a failed or throwing probe. They also cover blocked nested execution, recovery after a closed-state exception, and independent breaker instances. The clock failure tests cover repeated clock errors, preservation of the original probe exception, and a full cooldown before a successful or failed recovery probe. [CircuitBreakerTests.cs](../../../../../tests/DesignPatterns.Tests/Resilience/CircuitBreakerTests.cs)
 
 ## When to Use
 

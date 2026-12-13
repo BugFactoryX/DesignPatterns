@@ -10,6 +10,10 @@ The order service needs to tell a warehouse that an order was placed. Save the o
 
 🔴 **Advanced**. Follow two commits and the failure window between publication and its marker.
 
+## Prerequisites
+
+Know how records and collections let the store stage a new state before assigning it. Read Unit of Work first for the commit boundary, then trace how the order and its outgoing message are committed together and why retrying delivery keeps the same message ID. [Unit of Work](../../Application/UnitOfWork/README.md) · [Modern lesson order](../../../../../docs/LEARNING_GUIDE.md#modern-lesson-order)
+
 ## Intent
 
 Store a business change and its outgoing message in one local transaction so a relay can try publication independently.
@@ -25,6 +29,8 @@ Save the order and then call the broker from the same request. The two calls can
 ## With the Pattern
 
 `OrderOutboxStore.SaveOrder` builds a new snapshot that contains both an order and a pending `OrderPlaced` record with a stable message ID. A failure before commit keeps the previous snapshot. `OutboxRelay` later reads pending messages, invokes the publisher, and records the published marker only after the publisher returns.
+
+The optional `beforeCommit` callback runs before either snapshot is applied and can simulate a write failure. A nested order save or publication marker on the same store throws `InvalidOperationException` before applying its snapshot. If the callback throws, the store keeps the previous snapshot so the operation can be retried.
 
 ```csharp
 var store = new OrderOutboxStore();
@@ -102,7 +108,7 @@ Pending after retry: 0. Broker accepted 2 copies.
 
 ## Unit Tests Explained
 
-The tests simulate failures before either record commits, a publisher failure, and an interruption after broker acceptance. They verify retry with a stable ID, prevent reuse of that ID after publication, and reject an invalid ID. [TransactionalOutboxTests.cs](../../../../../tests/DesignPatterns.Tests/Integration/TransactionalOutboxTests.cs)
+The tests simulate failures before either record commits, a publisher failure, and an interruption after broker acceptance. They verify retry with a stable ID, prevent reuse of that ID after publication, and reject an invalid ID. Callback tests verify that rejected nested saves and markers leave the previous orders and pending events intact for retry. [TransactionalOutboxTests.cs](../../../../../tests/DesignPatterns.Tests/Integration/TransactionalOutboxTests.cs)
 
 ## Advantages and Disadvantages
 

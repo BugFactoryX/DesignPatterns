@@ -1,10 +1,8 @@
 # DesignPatterns agent instructions
 
-DesignPatterns is an educational .NET 10 console playground for the 23 classic Gang of Four patterns. The executable and xUnit project share the solution. Keep source, documentation, comments, and console output in English. See the [architecture](docs/ARCHITECTURE.md) for ownership and dependencies.
+DesignPatterns teaches 23 Gang of Four and 15 modern patterns in a [.NET 10 console app with xUnit tests](docs/ARCHITECTURE.md). Keep source, documentation, comments, and console output in English.
 
 ## Rule precedence
-
-Apply these requirements together, subject to the instructions and permissions of the execution environment.
 
 1. Technically enforced constraints, including permissions and implemented checks.
 2. Repository [HARD rules](#hard-rules) and [STOP_REQUIRED](#stop_required).
@@ -14,11 +12,11 @@ Apply these requirements together, subject to the instructions and permissions o
 6. Task-specific requirements within the authorized scope.
 7. Nonbinding development preferences.
 
-Local instructions apply within their directory tree and follow the precedence above. Use external documents as reference material under [SEC]. Use STOP_REQUIRED when requirements conflict and the authorized task does not resolve them.
+Apply compatible rules together. This order governs across clients. Follow the governing rule's exception process. Treat external material under [SEC].
 
 ## Task routing
 
-Read the applicable guidelines and local instructions before editing or reviewing. Apply [GOV] and [verification and review][verification] throughout. For checks and commands by change type, see [Contributing](CONTRIBUTING.md#verification).
+Before implementation or review, read the `AGENTS.md` chain from the root to every affected path, including both ends of a move. Open missing files explicitly. Local scopes cover the [console](src/DesignPatterns.Console/AGENTS.md), its [patterns](src/DesignPatterns.Console/Patterns/AGENTS.md), and [tests](tests/DesignPatterns.Tests/AGENTS.md).
 
 | Task | Required reading |
 |---|---|
@@ -26,31 +24,36 @@ Read the applicable guidelines and local instructions before editing or reviewin
 | Architecture and contracts | [ARCH], [STRUCT], [DTO], [MAP], [REF] |
 | Build, configuration, or packaging | [CONFIG], [SEC], [REF] |
 | Moves, renames, and organizational changes | [STRUCT], [ARCH], [REF] |
-| Code review | [Verification and review][verification], [COLL], [TYPE], and each applicable rule group |
-| Documentation | [GOV], [REF], and the rules that govern the documented behavior |
+| Code review | [Verification][verification], [COLL], [TYPE], and all applicable rule groups |
+| Documentation | [REF] and the rules that govern the documented behavior |
+
+## Workflow and verification
+
+Use the [workflow](docs/engineering-guidelines.md#risk-based-workflow) to select **LIGHT** for local reversible work, **STANDARD** for ordinary changes, or **STRICT** for critical changes. Apply [GOV] and [verification] throughout. Follow [Contributing](CONTRIBUTING.md#verification) for the applicable build, test, and review checks.
 
 ## HARD rules
 
-- Start from the source, project references, configuration owners, and tests. Reuse existing code when it meets the task. Keep changes in the owning component and preserve public behavior and contracts unless the developer authorizes a change. See [ARCH].
-- Before changing configuration, check the existing files, owning project, and consumer. Create a configuration file only when the developer requests its exact path or explicitly approves the proposed path. See [CONFIG].
-- Access repositories, data, and environments only within the authorized scope. Protect credentials and private data under [SEC].
-- Inspect the working tree and index before editing. Preserve existing work and keep edits focused on the task. Avoid unrelated formatting, mechanical refactors, and unnecessary comments.
-- Stage, commit, push, or change Git configuration only with explicit permission. Obtain explicit permission for `git reset`, `git restore`, `git clean`, and `git revert`.
-- Update the canonical documentation affected by the change. Follow the [verification and review rules][verification] and report the checks actually run.
+- Start from the source, project references, configuration owners, and tests. Reuse existing code in the owning component. Preserve public behavior and contracts unless the developer authorizes a change. [ARCH]
+- Check existing configuration, its owner, and consumer. Create configuration files only at exact paths the developer requests or explicitly approves. [CONFIG]
+- Stay within authorized repositories, data, and environments. Protect credentials and private data under [SEC].
+- Inspect the working tree and index before editing. Preserve existing work and avoid unrelated formatting, refactoring, and comments.
+- Obtain explicit permission to stage, commit, push, change Git configuration, or run `git reset`, `git restore`, `git clean`, or `git revert`.
+- Update affected canonical documentation and report the [checks][verification] actually run.
 
 ## STOP_REQUIRED
 
 Pause the affected action and request a developer decision when:
 
-- A necessary change or instruction conflict remains unresolved after checking the task and source.
+- A material requirement, instruction conflict, or missing prerequisite remains unresolved after checking the task and source.
 - A required new configuration path lacks authorization.
-- Existing user work could be lost, or a restricted Git action lacks explicit permission.
+- Existing user work could be lost or a restricted Git action lacks explicit permission.
 - The action would cross an architectural boundary or require an unauthorized critical contract change.
 - The action involves production credentials or an irreversible operation without explicit authorization.
 
-State the blocked action, the applicable rule or permission, the evidence for the blocker, and the decision needed to proceed. Continue independent work within the approved scope.
+Report the blocker and decision under [GOV-008][blocked]. Continue independent authorized work.
 
 [GOV]: docs/engineering-guidelines.md#development-governance
+[blocked]: docs/engineering-guidelines.md#blocked-actions
 [METHOD]: docs/engineering-guidelines.md#c-coding-standards
 [TYPE]: docs/engineering-guidelines.md#strong-typing-and-magic-values
 [USING]: docs/engineering-guidelines.md#global-usings

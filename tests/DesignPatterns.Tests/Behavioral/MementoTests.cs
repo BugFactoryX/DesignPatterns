@@ -32,6 +32,50 @@ public sealed class MementoTests
     }
 
     [Fact]
+    public void SnapshotStringConcealsTheSavedTextAndCursor()
+    {
+        const string savedText = "Draft text";
+        const int savedCursor = 3;
+        var editor = new Editor();
+        editor.ReplaceText(savedText);
+        editor.MoveCursorTo(savedCursor);
+        var snapshot = editor.Save();
+
+        var description = snapshot.ToString();
+
+        Assert.NotNull(description);
+        Assert.DoesNotContain(savedText, description);
+        Assert.DoesNotContain(FormattableString.Invariant($"{savedCursor}"), description);
+    }
+
+    [Fact]
+    public void ReplacingTextWithNullPreservesEditorState()
+    {
+        var editor = new Editor();
+        editor.ReplaceText("Draft text");
+        editor.MoveCursorTo(3);
+
+        var exception = Record.Exception(() => editor.ReplaceText(null!));
+
+        Assert.Equal("Draft text", editor.Text);
+        Assert.Equal(3, editor.Cursor);
+        var error = Assert.IsType<ArgumentNullException>(exception);
+        Assert.Equal("text", error.ParamName);
+    }
+
+    [Fact]
+    public void ReplacingTextWithEmptyStringClearsTextAndCursor()
+    {
+        var editor = new Editor();
+        editor.ReplaceText("Draft text");
+
+        editor.ReplaceText(string.Empty);
+
+        Assert.Empty(editor.Text);
+        Assert.Equal(0, editor.Cursor);
+    }
+
+    [Fact]
     public void EmptyHistoryHasNothingToRestore()
     {
         var editor = new Editor();
