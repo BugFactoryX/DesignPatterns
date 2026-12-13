@@ -10,6 +10,10 @@ A warehouse may receive the same fulfillment message twice. Store its unique ID 
 
 🔴 **Advanced**. Follow message identity, stock, and the commit that ties them together.
 
+## Prerequisites
+
+Be comfortable reading records and checking membership in a collection. Read Transactional Outbox first for an example of repeated delivery with a stable ID, then follow how committing the stock change and processed ID together makes that delivery safe to handle again. [Transactional Outbox](../TransactionalOutbox/README.md) · [Modern lesson order](../../../../../docs/LEARNING_GUIDE.md#modern-lesson-order)
+
 ## Intent
 
 Make local message processing idempotent. Given the same already-applied message, processing it again leaves the stock count unchanged.
@@ -34,6 +38,8 @@ var repeated = inbox.Process(message);
 ```
 
 `first` is Applied and `repeated` is Duplicate. The remaining stock is one unit after either call.
+
+The optional `beforeCommit` callback can inspect the current snapshot and simulate a write failure. An attempt to restock or apply another message on the same inbox from that callback throws `InvalidOperationException` before the nested write. If the callback throws, the inbox keeps the previous snapshot and can retry the message later.
 
 ## UML Class Diagram
 
@@ -92,7 +98,7 @@ Redelivery 9001: Duplicate. Stock 1, processed 1.
 
 ## Unit Tests Explained
 
-The tests verify deduplication by ID, distinguish equal payloads with different IDs, and check retries after insufficient stock and a failed snapshot commit. They also verify that invalid IDs or quantities leave both kinds of state unchanged. [TransactionalInboxTests.cs](../../../../../tests/DesignPatterns.Tests/Integration/TransactionalInboxTests.cs)
+The tests verify deduplication by ID, distinguish equal payloads with different IDs, and check retries after insufficient stock and a failed snapshot commit. They also verify that invalid IDs or quantities leave both kinds of state unchanged. Callback tests cover rejected writes and retry on the same inbox and successful processing on another inbox. [TransactionalInboxTests.cs](../../../../../tests/DesignPatterns.Tests/Integration/TransactionalInboxTests.cs)
 
 ## Advantages and Disadvantages
 

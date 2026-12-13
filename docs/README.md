@@ -13,6 +13,6 @@ Start by [running a pattern](GETTING_STARTED.md). Then open its lesson from the 
 
 ## For contributors
 
-Use the [pattern template](PATTERN_TEMPLATE.md) to write a lesson from observed behavior. The [engineering guidelines](engineering-guidelines.md) cover implementation and review, and the [migration record](GOVERNANCE_MIGRATION.md) explains the origin of those rules.
+Use the [pattern template](PATTERN_TEMPLATE.md) to write a lesson from observed behavior. The [engineering guidelines](engineering-guidelines.md) cover workflow, implementation, and review. Use [agent compatibility](AGENT_COMPATIBILITY.md) for instruction discovery and the [migration record](GOVERNANCE_MIGRATION.md) to trace adopted rules.
 
 [Project home](../README.md) · [Contributing](../CONTRIBUTING.md)

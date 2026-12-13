@@ -3,9 +3,8 @@ namespace DesignPatterns.Tests.Common;
 public sealed class ConsoleApplicationTests
 {
     private const PatternCategory UndefinedCategory = (PatternCategory)99;
-    private const string ExpectedOutputStart = "## Expected Output\n\n```text\n";
-    private const string CodeFenceEnd = "\n```";
-    private const string ExampleSuffix = "Example";
+    private const string ExpectedOutputStart = "\n## Expected Output\n\n```text\n";
+    private const string CodeFenceEnd = "\n```\n";
 
     public static TheoryData<string> RegisteredPatternNames
     {
@@ -118,7 +117,7 @@ public sealed class ConsoleApplicationTests
     {
         using var output = new StringWriter();
         using var caller = new CancellationTokenSource();
-        var example = new CancellableExample();
+        var example = new AsyncExample(token => Task.Delay(System.Threading.Timeout.InfiniteTimeSpan, token));
         var next = new DemoExample("Next", PatternCategory.Resilience);
         var app = CreateApplication(output, example, next);
         var run = app.RunAsync(["--run-all"], caller.Token);
@@ -130,6 +129,87 @@ public sealed class ConsoleApplicationTests
         Assert.Equal(caller.Token, example.ObservedToken);
         Assert.Equal(0, next.Runs);
         Assert.DoesNotContain("Example failed:", output.ToString());
+    }
+
+    [Fact]
+    public async Task RunPropagatesLinkedCallerCancellationAsync()
+    {
+        using var output = new StringWriter();
+        using var caller = new CancellationTokenSource();
+        var example = new AsyncExample(async token =>
+        {
+            using var linked = CancellationTokenSource.CreateLinkedTokenSource(token);
+            await caller.CancelAsync();
+            linked.Token.ThrowIfCancellationRequested();
+        });
+        var app = CreateApplication(output, example);
+
+        var cancellation = await Assert.ThrowsAnyAsync<OperationCanceledException>(
+            () => app.RunAsync(["--run", example.Name], caller.Token));
+
+        Assert.Equal(caller.Token, cancellation.CancellationToken);
+        Assert.DoesNotContain("Example failed:", output.ToString());
+    }
+
+    [Fact]
+    public async Task RunReportsIndependentCancellationWhileCallerIsActiveAsync()
+    {
+        using var output = new StringWriter();
+        using var caller = new CancellationTokenSource();
+        using var independent = new CancellationTokenSource();
+        await independent.CancelAsync();
+        var example = new AsyncExample(_ => Task.FromCanceled(independent.Token));
+        var app = CreateApplication(output, example);
+
+        var exitCode = await app.RunAsync(["--run", example.Name], caller.Token);
+
+        Assert.Equal(1, exitCode);
+        Assert.False(caller.IsCancellationRequested);
+        Assert.Contains("Example failed:", output.ToString());
+    }
+
+    [Fact]
+    public async Task RunGivesCallerPriorityWhenBothCancellationTokensAreSignaledAsync()
+    {
+        using var output = new StringWriter();
+        using var caller = new CancellationTokenSource();
+        using var independent = new CancellationTokenSource();
+        await independent.CancelAsync();
+        var example = new AsyncExample(async _ =>
+        {
+            await caller.CancelAsync();
+            await Task.FromCanceled(independent.Token);
+        });
+        var app = CreateApplication(output, example);
+
+        var cancellation = await Assert.ThrowsAnyAsync<OperationCanceledException>(
+            () => app.RunAsync(["--run", example.Name], caller.Token));
+
+        Assert.Equal(caller.Token, cancellation.CancellationToken);
+        Assert.DoesNotContain("Example failed:", output.ToString());
+    }
+
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public async Task RunReportsDeadlineOrFaultWhenCallerAlsoCancelsAsync(bool deadlineElapsed)
+    {
+        using var output = new StringWriter();
+        using var caller = new CancellationTokenSource();
+        Exception failure = deadlineElapsed
+            ? new TimeoutException("The response deadline elapsed.")
+            : new InvalidOperationException("The example could not complete.");
+        var example = new AsyncExample(async _ =>
+        {
+            await caller.CancelAsync();
+            throw failure;
+        });
+        var app = CreateApplication(output, example);
+
+        var exitCode = await app.RunAsync(["--run", example.Name], caller.Token);
+
+        Assert.Equal(1, exitCode);
+        Assert.Contains($"Example failed: {failure.Message}", output.ToString());
     }
 
     [Theory]
@@ -217,25 +297,32 @@ public sealed class ConsoleApplicationTests
     [MemberData(nameof(RegisteredPatternNames))]
     public async Task RunWritesTheDocumentedExampleToTheSuppliedConsoleAsync(string name)
     {
-        using var output = new StringWriter();
         var registry = new PatternRegistry();
         var example = registry.Find(name);
         Assert.NotNull(example);
-        var folder = example.GetType().Name[..^ExampleSuffix.Length];
-        var guidePath = Path.Combine(AppContext.BaseDirectory, "Patterns", example.Category.ToString(), folder, "README.md");
-        var guide = (await File.ReadAllTextAsync(guidePath)).ReplaceLineEndings("\n");
+
+        using var documentation = new StringWriter();
+        await new PatternRenderer(CreateConsole(documentation)).ShowDocumentationAsync(example, CancellationToken.None);
+        var guide = documentation.ToString().Replace("\r\n", "\n", StringComparison.Ordinal);
+        Assert.Contains($"\n# {name}\n", guide, StringComparison.Ordinal);
         var heading = guide.IndexOf(ExpectedOutputStart, StringComparison.Ordinal);
-        Assert.True(heading >= 0);
+        Assert.True(heading >= 0, $"The rendered guide for {name} has no Expected Output section.");
         var outputStart = heading + ExpectedOutputStart.Length;
         var outputEnd = guide.IndexOf(CodeFenceEnd, outputStart, StringComparison.Ordinal);
-        Assert.True(outputEnd > outputStart);
+        Assert.True(outputEnd > outputStart, $"The rendered guide for {name} has an empty or unclosed output block.");
         var expected = guide[outputStart..outputEnd];
+
+        using var output = new StringWriter();
         var app = new ConsoleApplication(registry, CreateConsole(output));
 
         var exitCode = await app.RunAsync(["--run", name], CancellationToken.None);
 
         Assert.Equal(0, exitCode);
-        Assert.Contains(expected, output.ToString().ReplaceLineEndings("\n"));
+        var actual = output.ToString().Replace("\r\n", "\n", StringComparison.Ordinal);
+        var headingEnd = actual.IndexOf('\n');
+        Assert.True(headingEnd >= 0);
+        Assert.Contains($"{name} Pattern", actual[..headingEnd], StringComparison.Ordinal);
+        Assert.Equal($"{expected}\nExample completed successfully.\n", actual[(headingEnd + 1)..]);
     }
 
     private static void AssertSummaryRow(string summary, string category, int total, int passed, int failed)
@@ -258,25 +345,6 @@ public sealed class ConsoleApplicationTests
         });
         console.Profile.Width = 120;
         return console;
-    }
-
-    private sealed class CancellableExample : IPatternExample
-    {
-        public string Name => "Cancellable";
-
-        public string Description => "Verifies caller cancellation.";
-
-        public string Scenario => "Controlled cancellation";
-
-        public PatternCategory Category => PatternCategory.Resilience;
-
-        public CancellationToken ObservedToken { get; private set; }
-
-        public Task RunAsync(Action<string> writeLine, CancellationToken cancellationToken)
-        {
-            ObservedToken = cancellationToken;
-            return Task.Delay(System.Threading.Timeout.InfiniteTimeSpan, cancellationToken);
-        }
     }
 
     private sealed class DemoExample(string name, PatternCategory category, bool fail = false) : ISynchronousPatternExample

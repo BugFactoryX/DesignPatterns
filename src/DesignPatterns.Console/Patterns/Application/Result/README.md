@@ -10,6 +10,10 @@ Placing an order can succeed or be rejected by a business rule. The caller recei
 
 🟢 **Beginner**. Read a typed outcome and an optional value.
 
+## Prerequisites
+
+Be comfortable returning an object from a method and reading nullable value types and enums. In this example, accepting a quantity and rejecting an order for a business reason are both expected outcomes that the caller can handle. [Classes and objects](../../../../../docs/LEARNING_GUIDE.md#classes-and-objects)
+
 ## Intent
 
 Represent expected outcomes as data the caller can respond to.

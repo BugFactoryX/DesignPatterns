@@ -75,6 +75,155 @@ public sealed class CircuitBreakerTests
     }
 
     [Fact]
+    public void ThrowingProbePreservesItsExceptionAndWaitsForAFullCooldownAfterClockRecovery()
+    {
+        var now = new DateTimeOffset(1970, 1, 1, 0, 0, 0, TimeSpan.Zero);
+        var cooldown = TimeSpan.FromSeconds(30);
+        var probeFailure = new InvalidOperationException("Bad quote response.");
+        var clockFailure = new InvalidOperationException("Clock unavailable.");
+        var clockUnavailable = false;
+        var recoveryCalls = 0;
+        var breaker = new CircuitBreaker(1, cooldown, () => clockUnavailable ? throw clockFailure : now);
+        Assert.Equal(CircuitOutcome.Failed, breaker.Execute(() => false));
+        now += cooldown;
+
+        var error = Assert.Throws<InvalidOperationException>(() => breaker.Execute(ThrowFromProbe));
+
+        Assert.Same(probeFailure, error);
+        var stackTrace = error.StackTrace;
+        Assert.NotNull(stackTrace);
+        Assert.Contains(nameof(ThrowFromProbe), stackTrace);
+        Assert.Equal(CircuitState.Open, breaker.State);
+
+        Assert.Same(clockFailure, Assert.Throws<InvalidOperationException>(() => breaker.Execute(Recover)));
+        now += cooldown;
+        Assert.Same(clockFailure, Assert.Throws<InvalidOperationException>(() => breaker.Execute(Recover)));
+        Assert.Equal(CircuitState.Open, breaker.State);
+
+        clockUnavailable = false;
+        Assert.Equal(CircuitOutcome.Blocked, breaker.Execute(Recover));
+        now += cooldown - TimeSpan.FromTicks(1);
+        Assert.Equal(CircuitOutcome.Blocked, breaker.Execute(Recover));
+        Assert.Equal(0, recoveryCalls);
+
+        now += TimeSpan.FromTicks(1);
+        Assert.Equal(CircuitOutcome.Succeeded, breaker.Execute(Recover));
+        Assert.Equal(1, recoveryCalls);
+        Assert.Equal(CircuitState.Closed, breaker.State);
+
+        bool ThrowFromProbe()
+        {
+            clockUnavailable = true;
+            throw probeFailure;
+        }
+
+        bool Recover()
+        {
+            Assert.Equal(CircuitState.HalfOpen, breaker.State);
+            recoveryCalls++;
+            return true;
+        }
+    }
+
+    [Theory]
+    [InlineData(CircuitState.Closed)]
+    [InlineData(CircuitState.HalfOpen)]
+    public void ClockFailureWhenOpeningAfterAFalseResultAllowsRecovery(CircuitState attemptState)
+    {
+        var now = new DateTimeOffset(1970, 1, 1, 0, 0, 0, TimeSpan.Zero);
+        var cooldown = TimeSpan.FromSeconds(30);
+        var clockFailure = new InvalidOperationException("Clock unavailable.");
+        var clockUnavailable = false;
+        var breaker = new CircuitBreaker(1, cooldown, () => clockUnavailable ? throw clockFailure : now);
+        if (attemptState == CircuitState.HalfOpen)
+        {
+            Assert.Equal(CircuitOutcome.Failed, breaker.Execute(() => false));
+            now += cooldown;
+        }
+
+        var error = Assert.Throws<InvalidOperationException>(() => breaker.Execute(() =>
+        {
+            Assert.Equal(attemptState, breaker.State);
+            clockUnavailable = true;
+            return false;
+        }));
+
+        Assert.Same(clockFailure, error);
+        Assert.Equal(CircuitState.Open, breaker.State);
+
+        now += cooldown;
+        clockUnavailable = false;
+        Assert.Equal(CircuitOutcome.Blocked, breaker.Execute(() => true));
+        now += cooldown;
+        Assert.Equal(CircuitOutcome.Failed, breaker.Execute(() => false));
+        Assert.Equal(CircuitState.Open, breaker.State);
+        Assert.Equal(CircuitOutcome.Blocked, breaker.Execute(() => true));
+    }
+
+    [Theory]
+    [InlineData(1, true)]
+    [InlineData(2, false)]
+    public void ClosedCircuitBlocksNestedCallsWithoutCountingThem(int failureLimit, bool outerSucceeds)
+    {
+        var breaker = new CircuitBreaker(failureLimit, TimeSpan.FromSeconds(30), () => new DateTimeOffset(1970, 1, 1, 0, 0, 0, TimeSpan.Zero));
+        CircuitOutcome? nestedOutcome = null;
+        CircuitState? stateAfterNestedAttempt = null;
+        var nestedOperationRan = false;
+
+        var outcome = breaker.Execute(() =>
+        {
+            nestedOutcome = breaker.Execute(() =>
+            {
+                nestedOperationRan = true;
+                return false;
+            });
+            stateAfterNestedAttempt = breaker.State;
+            return outerSucceeds;
+        });
+
+        Assert.Equal(outerSucceeds ? CircuitOutcome.Succeeded : CircuitOutcome.Failed, outcome);
+        Assert.Equal(CircuitState.Closed, stateAfterNestedAttempt);
+        Assert.Equal(CircuitOutcome.Blocked, nestedOutcome);
+        Assert.False(nestedOperationRan);
+        Assert.Equal(CircuitState.Closed, breaker.State);
+        Assert.Equal(CircuitOutcome.Failed, breaker.Execute(() => false));
+        Assert.Equal(CircuitState.Open, breaker.State);
+    }
+
+    [Fact]
+    public void ClosedCircuitRemainsAvailableAfterAnOperationThrows()
+    {
+        var breaker = new CircuitBreaker(1, TimeSpan.FromSeconds(30), () => new DateTimeOffset(1970, 1, 1, 0, 0, 0, TimeSpan.Zero));
+        var original = new InvalidOperationException("Quote processing failed.");
+
+        var failure = Assert.Throws<InvalidOperationException>(() => breaker.Execute(() => throw original));
+
+        Assert.Same(original, failure);
+        Assert.Equal(CircuitState.Closed, breaker.State);
+        Assert.Equal(CircuitOutcome.Succeeded, breaker.Execute(() => true));
+    }
+
+    [Fact]
+    public void NestedCallOnAnotherCircuitBreakerRunsIndependently()
+    {
+        var cooldown = TimeSpan.FromSeconds(30);
+        var first = new CircuitBreaker(1, cooldown, () => new DateTimeOffset(1970, 1, 1, 0, 0, 0, TimeSpan.Zero));
+        var second = new CircuitBreaker(1, cooldown, () => new DateTimeOffset(1970, 1, 1, 0, 0, 0, TimeSpan.Zero));
+        CircuitOutcome? nestedOutcome = null;
+
+        var outcome = first.Execute(() =>
+        {
+            nestedOutcome = second.Execute(() => false);
+            return true;
+        });
+
+        Assert.Equal(CircuitOutcome.Succeeded, outcome);
+        Assert.Equal(CircuitState.Closed, first.State);
+        Assert.Equal(CircuitOutcome.Failed, nestedOutcome);
+        Assert.Equal(CircuitState.Open, second.State);
+    }
+
+    [Fact]
     public void AClosedCircuitSuccessResetsTheConsecutiveFailureCount()
     {
         var breaker = new CircuitBreaker(2, TimeSpan.FromSeconds(30), () => new DateTimeOffset(1970, 1, 1, 0, 0, 0, TimeSpan.Zero));

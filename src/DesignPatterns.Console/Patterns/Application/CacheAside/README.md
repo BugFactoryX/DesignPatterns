@@ -10,6 +10,10 @@ A price catalog looks in its cache first. It loads a missing price from a store 
 
 🟡 **Intermediate**. Follow a cache miss, a hit, and invalidation.
 
+## Prerequisites
+
+Know how `Dictionary<TKey, TValue>`, `TryGetValue`, and nullable values represent a cached price or a missing entry. Trace a cache miss back to the price store, then follow how updating the store invalidates the cached price. [Composition and encapsulation](../../../../../docs/LEARNING_GUIDE.md#composition-and-encapsulation)
+
 ## Intent
 
 Reduce repeated store reads while keeping the store as the source of truth.

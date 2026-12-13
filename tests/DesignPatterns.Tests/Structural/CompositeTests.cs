@@ -14,6 +14,26 @@ public sealed class CompositeTests
     }
 
     [Fact]
+    public void DirectoryReturnsIntMaxValueAtTheAggregateLimit()
+    {
+        var docs = new DirectoryItem("docs", new FileItem("guide", int.MaxValue - 1));
+        IFileSystemItem root = new DirectoryItem("root", docs, new FileItem("app", 1));
+
+        var size = root.SizeInBytes;
+
+        Assert.Equal(int.MaxValue, size);
+    }
+
+    [Fact]
+    public void DirectoryThrowsWhenValidChildSizesExceedIntMaxValue()
+    {
+        var docs = new DirectoryItem("docs", new FileItem("guide", int.MaxValue));
+        IFileSystemItem root = new DirectoryItem("root", docs, new FileItem("app", 1));
+
+        Assert.Throws<OverflowException>(() => root.SizeInBytes);
+    }
+
+    [Fact]
     public void EmptyDirectoryHasZeroSize()
     {
         IFileSystemItem directory = new DirectoryItem("empty");

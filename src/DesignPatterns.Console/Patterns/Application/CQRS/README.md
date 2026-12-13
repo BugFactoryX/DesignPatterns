@@ -10,6 +10,10 @@ A dispatcher records a shipment with its package count. The tracking screen need
 
 🟡 **Intermediate**. Follow separate write and read contracts over shared data.
 
+## Prerequisites
+
+Be comfortable with records and constructor parameters that pass a shared store to two collaborators. Follow a command that writes shipment data and a query that returns a read model. Read Repository first for practice tracing reads and writes through a data boundary. [Repository](../Repository/README.md) · [Modern lesson order](../../../../../docs/LEARNING_GUIDE.md#modern-lesson-order)
+
 ## Intent
 
 Give commands and queries independent responsibilities and data shapes.

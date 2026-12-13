@@ -1,6 +1,5 @@
 # Pattern instructions
 
-- Place the implementation and its IPatternExample runner in the pattern's category folder. The folder and namespace use the PascalCase display name. Create the scenario's mutable objects on each run.
-- Explain the problem, direct approach, participants, working solution, output, and trade-offs using [the pattern template](../../../docs/PATTERN_TEMPLATE.md). Link to actual source and related pattern guides.
-- Maintain a Mermaid class diagram for the roles that implement the pattern. Verify diagram relationships against the code and expected output against the runner.
-- For a new pattern, update the explicit registry and the relevant indexes, and add tests for the pattern's distinctive behavior. All classic GoF patterns belong in their existing categories.
+- Keep each `IPatternExample` runner and its implementation in the pattern's existing category. Align the folder and namespace with the PascalCase display name. Create mutable scenario objects on each run.
+- Use the [pattern template](../../../docs/PATTERN_TEMPLATE.md). Verify the Mermaid roles and relationships against the source, and the expected output against the runner. Link to the actual source and related lessons.
+- For a new pattern, update the category guide and [pattern index](../../../docs/PATTERN_INDEX.md). Test the behavior that distinguishes the pattern. Preserve the existing categories for the GoF patterns.

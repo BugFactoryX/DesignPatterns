@@ -10,6 +10,10 @@ Slow inventory requests can fill every slot in a shared request pool. Giving inv
 
 🟡 **Intermediate**. Follow which requests hold a slot across an await.
 
+## Prerequisites
+
+Know how `Task`, `CancellationToken`, and `try/finally` behave when an asynchronous operation finishes, fails, or is cancelled. Read Timeout first for the cancellation flow, then see how `SemaphoreSlim` limits concurrent work independently for each service. [Timeout](../Timeout/README.md) · [Modern lesson order](../../../../../docs/LEARNING_GUIDE.md#modern-lesson-order)
+
 ## Intent
 
 Contain overload by giving each group of work its own capacity limit.

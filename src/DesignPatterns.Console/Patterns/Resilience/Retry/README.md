@@ -10,6 +10,10 @@ A stock lookup fails twice and then succeeds. The retry policy repeats only tran
 
 🟡 **Intermediate**. Follow an exception filter and a bounded retry schedule.
 
+## Prerequisites
+
+Know how a `Func<T>` delegate wraps an operation, how a `catch` filter selects exceptions, and how `TimeSpan` represents a delay. A transient failure can clear on a later attempt. Follow the attempt limit and identify the failures that end the operation immediately. [Modern lesson order](../../../../../docs/LEARNING_GUIDE.md#modern-lesson-order)
+
 ## Intent
 
 Recover from short-lived failures with a finite number of attempts.

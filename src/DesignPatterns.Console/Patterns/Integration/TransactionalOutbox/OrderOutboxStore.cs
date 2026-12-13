@@ -3,6 +3,7 @@ namespace DesignPatterns.Console.Patterns.Integration.TransactionalOutbox;
 public sealed class OrderOutboxStore(Action? beforeCommit = null)
 {
     private StoreState _state = new([], []);
+    private bool _isCommitting;
 
     public IReadOnlyList<OutboxOrder> Orders => _state.Orders;
 
@@ -44,8 +45,21 @@ public sealed class OrderOutboxStore(Action? beforeCommit = null)
 
     private void Commit(StoreState next)
     {
-        beforeCommit?.Invoke();
-        _state = next;
+        if (_isCommitting)
+        {
+            throw new InvalidOperationException("The outbox cannot be modified during its commit callback.");
+        }
+
+        _isCommitting = true;
+        try
+        {
+            beforeCommit?.Invoke();
+            _state = next;
+        }
+        finally
+        {
+            _isCommitting = false;
+        }
     }
 
     private sealed record OutboxEntry(OrderPlaced Message, bool Published);

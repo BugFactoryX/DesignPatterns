@@ -53,16 +53,22 @@ public sealed class PatternRegistry
         var catalog = new List<IPatternExample>();
         foreach (var example in examples)
         {
-            ArgumentNullException.ThrowIfNull(example.Name);
+            var name = example.Name;
+            ArgumentNullException.ThrowIfNull(name);
+            if (name.Length == 0 || name != name.Trim())
+            {
+                throw new ArgumentException("Pattern names must contain text and cannot start or end with whitespace.", nameof(examples));
+            }
+
             var category = example.Category;
             if (!Enum.IsDefined(category))
             {
-                throw new ArgumentException($"Pattern '{example.Name}' has an undefined category '{category}'.", nameof(examples));
+                throw new ArgumentException($"Pattern '{name}' has an undefined category '{category}'.", nameof(examples));
             }
 
-            if (catalog.Exists(registered => string.Equals(registered.Name, example.Name, StringComparison.OrdinalIgnoreCase)))
+            if (catalog.Exists(registered => string.Equals(registered.Name, name, StringComparison.OrdinalIgnoreCase)))
             {
-                throw new ArgumentException($"Duplicate pattern name '{example.Name}'.", nameof(examples));
+                throw new ArgumentException($"Duplicate pattern name '{name}'.", nameof(examples));
             }
 
             catalog.Add(example);

@@ -43,7 +43,7 @@ Separate lists for files and folders work when there is exactly one layer. Each 
 
 ## With the Pattern
 
-`FileItem` and `DirectoryItem` expose `SizeInBytes` through `IFileSystemItem`. A file returns its own size, while a directory sums the sizes reported by its children.
+`FileItem` and `DirectoryItem` expose `SizeInBytes` through `IFileSystemItem`. A file returns its own size, while a directory sums the sizes reported by its children. The 32-bit `int` result supports up to `int.MaxValue` bytes (2,147,483,647). A directory total above that limit throws `OverflowException` even when every child size is within range.
 
 ```csharp
 IFileSystemItem root = new DirectoryItem("root",
@@ -127,7 +127,7 @@ workspace: 500 bytes
 
 ## Unit Tests Explained
 
-[Open CompositeTests.cs](../../../../../tests/DesignPatterns.Tests/Structural/CompositeTests.cs) to see what the example guarantees.
+[Open CompositeTests.cs](../../../../../tests/DesignPatterns.Tests/Structural/CompositeTests.cs) to see what the example guarantees. The boundary tests cover a nested directory total of exactly `int.MaxValue` and a total one byte over the limit.
 
 - `DirectoryAggregatesFilesAndNestedDirectories` checks accumulation across multiple levels.
 - `EmptyDirectoryHasZeroSize` checks the base case for a directory with no children.

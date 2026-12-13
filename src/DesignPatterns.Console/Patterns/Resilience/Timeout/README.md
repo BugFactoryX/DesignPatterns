@@ -10,6 +10,10 @@ A customer can wait a few seconds for a shipping quote. Once that budget runs ou
 
 🟡 **Intermediate**. Follow a task and two sources of cancellation.
 
+## Prerequisites
+
+Know how `Task`, `await`, and `CancellationToken` work together. Follow the deadline using `TimeProvider` and distinguish cancelling the wait from how the service responds to the cancellation signal. [Modern lesson order](../../../../../docs/LEARNING_GUIDE.md#modern-lesson-order)
+
 ## Intent
 
 Bound how long the caller waits for an operation. Pass the same time budget to work that supports cooperative cancellation.

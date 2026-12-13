@@ -44,7 +44,7 @@ The direct approach works when a caller knows every state field. Adding a select
 
 ## With the Pattern
 
-`Editor` creates and reads a private snapshot through `IEditorMemento`. `EditorHistory` manages the snapshot stack while the editor controls what save and restore mean.
+`Editor` creates and reads a private snapshot through `IEditorMemento`. `EditorHistory` manages the snapshot stack while the editor controls what save and restore mean. A snapshot's string representation is its type name. `ReplaceText` rejects a null argument before changing the editor. An empty string clears the text and resets the cursor to zero.
 
 ```csharp
 var editor = new Editor();
@@ -159,6 +159,8 @@ After restore: First draft (cursor 5)
 
 - `RestoreRecoversBothTextAndCursor` checks that the two values are restored together.
 - `SnapshotCannotRestoreADifferentEditor` checks that the originator rejects snapshots owned by another editor.
+- `SnapshotStringConcealsTheSavedTextAndCursor` checks the opaque handle's string representation.
+- The text replacement tests verify that null preserves the editor's state and an empty string clears the text and cursor.
 - `EmptyHistoryHasNothingToRestore` checks the empty history's return value.
 
 ## When to Use

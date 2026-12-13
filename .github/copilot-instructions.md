@@ -1,3 +1,3 @@
 # DesignPatterns Copilot instructions
 
-Read [AGENTS.md](../AGENTS.md) first. Use its task routing to find the canonical engineering rules and applicable local instructions before implementing or reviewing changes.
+Open [AGENTS.md](../AGENTS.md) and follow its [task routing](../AGENTS.md#task-routing) for implementation and review. For a diff spanning several directories, read the local instructions for every affected path and apply the linked rules.
