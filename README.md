@@ -1,9 +1,11 @@
-<h1 align="center">
-  <img src="docs/assets/design-patterns-banner.svg" width="900" alt="Design Patterns in C#">
-</h1>
+<p align="center">
+  <img src="docs/assets/design-patterns-banner.svg" width="900" alt="">
+</p>
+
+<h1 align="center">Design Patterns in C#</h1>
 
 <p align="center">
-  Run 38 design patterns in a .NET console app. Explore all 23 classic <strong>Gang of Four patterns</strong> and 15 modern examples.
+  Run 38 C# design pattern examples in an offline .NET 10 console app, including all 23 <strong>Gang of Four patterns</strong> and 15 modern patterns.
   If you know basic C#, start with Builder to see how a pattern solves a problem in working code.
 </p>
 
