@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="docs/assets/design-patterns-banner.svg" width="900" alt="">
+  <img src="docs/assets/design-patterns-banner.svg" width="900" alt="Design Patterns in C# banner showing classic and modern pattern branches">
 </p>
 
 <h1 align="center">Design Patterns in C#</h1>
@@ -211,6 +211,10 @@ See the [fixtures](tests/DesignPatterns.Tests/README.md) and [verification comma
 - [Learning guide](docs/LEARNING_GUIDE.md) for C# concepts and the order of lessons.
 - [Pattern index](docs/PATTERN_INDEX.md) for all 38 runnable examples and their lessons.
 - [Pattern comparisons](docs/PATTERN_COMPARISON.md) for designs that look alike or solve related problems.
+
+## Related Projects
+
+- [ArchitecturePatterns](https://github.com/BugFactoryX/ArchitecturePatterns) — Explore how design principles and patterns scale to runnable Layered, Clean, Onion, Hexagonal, Vertical Slice, Modular Monolith and Event-Driven architectures.
 
 ## Roadmap
 
