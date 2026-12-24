@@ -36,7 +36,7 @@ var quoteAvailable = requestQuote();
 
 ## With the Pattern
 
-CircuitBreaker counts consecutive expected failures while Closed. It becomes Open at the threshold and blocks calls during the cooldown. The next call enters HalfOpen and runs a single probe. Success closes the circuit. A failed or throwing probe opens it again. The demonstration uses a clock advanced by the runner and synchronous state scoped to one breaker. A nested call on the same breaker returns `Blocked` immediately. Only the outer attempt contributes to the state and failure count. Different breakers can execute independently.
+CircuitBreaker counts consecutive expected failures while Closed. It becomes Open at the threshold and blocks calls during the cooldown. The next call enters HalfOpen and runs a single probe. Success closes the circuit. A failed or throwing probe opens it again. The runner advances a simulated clock. Each breaker admits one synchronous attempt at a time. An atomic check reserves the attempt before reading the clock. Concurrent or nested calls on that breaker return `Blocked` immediately. Only the admitted attempt can change the state or failure count. Different breakers can execute independently.
 
 A failed clock read leaves the circuit Open. When the opening time is unknown, the next successful read starts a full cooldown. If the probe and the clock both throw while reopening, the probe's original exception and stack trace reach the caller. A standalone clock failure propagates from the call that reads the clock.
 
@@ -91,7 +91,7 @@ Probe result: Succeeded, circuit Closed
 
 ## Unit Tests Explained
 
-The tests cover opening at the threshold, blocking without executing the operation, one probe, reset after success, and reopening after a failed or throwing probe. They also cover blocked nested execution, recovery after a closed-state exception, and independent breaker instances. The clock failure tests cover repeated clock errors, preservation of the original probe exception, and a full cooldown before a successful or failed recovery probe. [CircuitBreakerTests.cs](../../../../../tests/DesignPatterns.Tests/Resilience/CircuitBreakerTests.cs)
+The tests cover opening at the threshold, blocking without executing the operation, one probe, reset after success, and reopening after a failed or throwing probe. They also check that competing calls stay blocked during the recovery clock read and the probe, that nested calls stay blocked, that a closed-state exception releases the attempt, and that separate breakers operate independently. The clock failure tests cover repeated clock errors, preservation of the original probe exception, and a full cooldown before a successful or failed recovery probe. [CircuitBreakerTests.cs](../../../../../tests/DesignPatterns.Tests/Resilience/CircuitBreakerTests.cs)
 
 ## Advantages and Disadvantages
 
@@ -111,7 +111,7 @@ Remote quotation services, a repeatedly unavailable search backend, and calls to
 
 ## Common Beginner Mistakes
 
-Allowing every caller to probe as soon as the cooldown expires can overwhelm a recovering dependency. Shared production traffic needs synchronized probe admission.
+Allowing every caller to probe as soon as the cooldown expires can overwhelm a recovering dependency. This example also limits closed-state execution to one call per breaker. A production policy may allow several simultaneous calls while closed.
 
 ## Practical Exercise
 

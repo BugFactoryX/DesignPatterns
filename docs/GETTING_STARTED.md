@@ -77,11 +77,10 @@ Exit code `0` means success. Code `1` means an example failed. Code `2` means in
 
 ## Run the tests
 
-Run the suite against the Release build created above. The smoke command then runs all 38 console examples so you can also verify their visible behavior.
+Run the suite against the Release build created above. The tests compare each runner's output with its lesson and check the behavior of the pattern, CLI, and menus.
 
 ```bash
 dotnet test DesignPatterns.slnx -c Release --no-build
-dotnet run --project src/DesignPatterns.Console -c Release --no-build -- --run-all
 ```
 
 If you change source code, build again before using `--no-build`. See what the fixtures cover in the [test project guide](../tests/DesignPatterns.Tests/README.md).

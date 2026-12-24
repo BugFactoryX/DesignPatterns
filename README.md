@@ -196,11 +196,10 @@ Read the [architecture guide](docs/ARCHITECTURE.md) for dependency boundaries an
 
 ## Testing
 
-The xUnit project groups pattern behavior tests by their six categories. Dedicated [catalog fixtures](tests/DesignPatterns.Tests/Common/README.md) and [presentation fixtures](tests/DesignPatterns.Tests/Presentation/README.md) check registration, CLI results, packaged lessons, and menu navigation. CI runs the same solution and exercises the full console catalog.
+The xUnit project groups pattern behavior tests by their six categories. Dedicated [catalog fixtures](tests/DesignPatterns.Tests/Common/README.md) and [presentation fixtures](tests/DesignPatterns.Tests/Presentation/README.md) check registration, CLI results, packaged lessons, and menu navigation. CI builds the solution in Release and runs the xUnit suite.
 
 ```bash
 dotnet test DesignPatterns.slnx -c Release
-dotnet run --project src/DesignPatterns.Console -c Release --no-build -- --run-all
 ```
 
 See the [fixtures](tests/DesignPatterns.Tests/README.md) and [verification commands](CONTRIBUTING.md#verification).

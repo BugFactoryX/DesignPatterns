@@ -17,7 +17,6 @@ For code changes, run these checks from the repository root before opening a pul
 dotnet restore DesignPatterns.slnx
 dotnet build DesignPatterns.slnx -c Release --no-restore
 dotnet test DesignPatterns.slnx -c Release --no-build
-dotnet run --project src/DesignPatterns.Console -c Release --no-build -- --run-all
 dotnet format DesignPatterns.slnx --verify-no-changes
 git diff --check
 ```

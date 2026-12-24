@@ -68,7 +68,7 @@ classDiagram
         +Render() string
     }
     class SettingsScreen {
-        +Render()
+        +Render() IReadOnlyList~string~
     }
     IUiFactory <|.. WindowsUiFactory
     IUiFactory <|.. MacUiFactory

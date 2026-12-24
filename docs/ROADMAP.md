@@ -71,7 +71,7 @@ The test project mirrors all six categories. Match namespaces to their feature f
 - The runner executes from the menu and CLI. Its [lesson](PATTERN_TEMPLATE.md) explains the problem, direct approach, participating C# types, actual output, and a practical situation where the design helps.
 - The lesson includes an accurate UML class diagram, a hands-on exercise, and a concrete situation where the direct solution is enough. Add a sequence diagram when a failure or delivery order is easier to understand as a timeline.
 - The fixture verifies the defining contract and a meaningful failure or boundary. Use controlled inputs so results can be repeated without a database, broker, external service, or real delay.
-- Update the catalog, learning guide, and packaged-guide checks. Verify existing GoF behavior and the new batch with Release tests, the full smoke run, publishing, and Markdown link checks.
+- Update the catalog, learning guide, and packaged-guide checks. Verify the lessons with Release tests, published guide checks, and Markdown link checks.
 
 The modern lessons draw on established descriptions of the patterns. [Fowler's Repository](https://martinfowler.com/eaaCatalog/repository.html) · [Unit of Work](https://martinfowler.com/eaaCatalog/unitOfWork.html) · [Microsoft's cloud design patterns](https://learn.microsoft.com/en-us/azure/architecture/patterns/) · [Transactional Outbox pattern](https://microservices.io/patterns/data/transactional-outbox.html)
 

@@ -7,7 +7,8 @@ public sealed class CircuitBreaker
     private readonly Func<DateTimeOffset> _now;
     private int _consecutiveFailures;
     private DateTimeOffset? _openedAt;
-    private bool _isExecuting;
+    private int _isExecuting;
+    private volatile CircuitState _state = CircuitState.Closed;
 
     public CircuitBreaker(int failureLimit, TimeSpan cooldown, Func<DateTimeOffset> now)
     {
@@ -19,25 +20,24 @@ public sealed class CircuitBreaker
         _now = now;
     }
 
-    public CircuitState State { get; private set; } = CircuitState.Closed;
+    public CircuitState State => _state;
 
     public CircuitOutcome Execute(Func<bool> operation)
     {
         ArgumentNullException.ThrowIfNull(operation);
 
-        if (_isExecuting || State == CircuitState.HalfOpen)
+        if (Interlocked.CompareExchange(ref _isExecuting, 1, 0) != 0)
         {
             return CircuitOutcome.Blocked;
         }
 
-        _isExecuting = true;
         try
         {
             return ExecuteAttempt(operation);
         }
         finally
         {
-            _isExecuting = false;
+            Volatile.Write(ref _isExecuting, 0);
         }
     }
 
@@ -57,7 +57,7 @@ public sealed class CircuitBreaker
                 return CircuitOutcome.Blocked;
             }
 
-            State = CircuitState.HalfOpen;
+            _state = CircuitState.HalfOpen;
         }
 
         bool succeeded;
@@ -85,7 +85,7 @@ public sealed class CircuitBreaker
         if (succeeded)
         {
             _consecutiveFailures = 0;
-            State = CircuitState.Closed;
+            _state = CircuitState.Closed;
             return CircuitOutcome.Succeeded;
         }
 
@@ -102,7 +102,7 @@ public sealed class CircuitBreaker
     {
         _consecutiveFailures = 0;
         _openedAt = null;
-        State = CircuitState.Open;
+        _state = CircuitState.Open;
         _openedAt = _now();
     }
 }

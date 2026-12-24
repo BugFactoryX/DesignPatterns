@@ -36,7 +36,7 @@ A class defines the data and operations of a type. An object is one instance cre
 ```csharp
 var builder = new ComputerBuilder("Office CPU");
 var computer = builder.WithMemory(16).Build();
-Console.WriteLine(computer.MemoryGb);
+System.Console.WriteLine(computer.MemoryGb);
 ```
 
 The builder holds the choices while you configure the computer. The finished record holds the choices used for that build. [Builder lesson](../src/DesignPatterns.Console/Patterns/Creational/Builder/README.md)
@@ -71,7 +71,7 @@ Composition builds behavior by giving one object another object to use. A Decora
 
 ```csharp
 ICoffee coffee = new Syrup(new Milk(new Espresso()));
-Console.WriteLine(coffee.Description);
+System.Console.WriteLine(coffee.Description);
 ```
 
 Trace the call from `Syrup` through `Milk` to `Espresso` and back. [Decorator](../src/DesignPatterns.Console/Patterns/Structural/Decorator/README.md) · [Prototype](../src/DesignPatterns.Console/Patterns/Creational/Prototype/README.md)

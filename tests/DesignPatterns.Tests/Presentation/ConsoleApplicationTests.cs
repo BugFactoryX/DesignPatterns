@@ -212,6 +212,32 @@ public sealed class ConsoleApplicationTests
         Assert.Contains($"Example failed: {failure.Message}", output.ToString());
     }
 
+    [Fact]
+    public async Task RunAllReportsEachRegisteredScenarioInOrderAndCountsEveryCategoryAsync()
+    {
+        using var output = new StringWriter();
+        var registry = new PatternRegistry();
+        var app = new ConsoleApplication(registry, CreateConsole(output));
+        const string scenarioPrefix = "Scenario: ";
+
+        var exitCode = await app.RunAsync(["--run-all"], CancellationToken.None);
+
+        Assert.Equal(0, exitCode);
+        var summary = output.ToString();
+        var scenarios = summary.ReplaceLineEndings("\n").Split('\n')
+            .Where(line => line.StartsWith(scenarioPrefix, StringComparison.Ordinal));
+        Assert.Equal(registry.All.Select(example => scenarioPrefix + example.Scenario), scenarios);
+        Assert.DoesNotContain("Example failed:", summary);
+        Assert.DoesNotContain("Failed examples:", summary);
+        Assert.Contains($"Total: {registry.All.Count}  Passed: {registry.All.Count}  Failed: 0", summary);
+        foreach (var category in Enum.GetValues<PatternCategory>())
+        {
+            var label = category == PatternCategory.Application ? "Application & Data" : category.ToString();
+            var count = registry.GetByCategory(category).Count;
+            AssertSummaryRow(summary, label, count, count, 0);
+        }
+    }
+
     [Theory]
     [InlineData(PatternCategory.Structural, "Structural")]
     [InlineData(PatternCategory.Resilience, "Resilience")]
@@ -366,6 +392,12 @@ public sealed class ConsoleApplicationTests
         Assert.True(headingEnd >= 0);
         Assert.Contains($"{name} Pattern", actual[..headingEnd], StringComparison.Ordinal);
         Assert.Equal($"{expected}\nExample completed successfully.\n", actual[(headingEnd + 1)..]);
+
+        output.GetStringBuilder().Clear();
+        var repeatedExitCode = await app.RunAsync(["--run", name], CancellationToken.None);
+
+        Assert.Equal(0, repeatedExitCode);
+        Assert.Equal(actual, output.ToString().Replace("\r\n", "\n", StringComparison.Ordinal));
     }
 
     private static void AssertSummaryRow(string summary, string category, int total, int passed, int failed)
