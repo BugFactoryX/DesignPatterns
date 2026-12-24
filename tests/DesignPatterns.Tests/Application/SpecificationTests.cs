@@ -30,4 +30,49 @@ public sealed class SpecificationTests
 
         Assert.Equal(101, match.Number);
     }
+
+    [Fact]
+    public void MissingOrderIsRejectedBeforeThePredicateRuns()
+    {
+        var evaluations = 0;
+        var rule = new ShippingSpecification(order =>
+        {
+            evaluations++;
+            return order.IsPaid;
+        });
+
+        var exception = Assert.Throws<ArgumentNullException>(() => rule.IsSatisfiedBy(null!));
+
+        Assert.Equal("order", exception.ParamName);
+        Assert.Equal(0, evaluations);
+    }
+
+    [Fact]
+    public void SpecificationRejectsAMissingPredicateAtConstruction()
+    {
+        var exception = Assert.Throws<ArgumentNullException>(() => new ShippingSpecification(null!));
+
+        Assert.Equal("isSatisfiedBy", exception.ParamName);
+    }
+
+    [Fact]
+    public void RegionRuleRejectsAMissingRegionAtConstruction()
+    {
+        var exception = Assert.Throws<ArgumentNullException>(() => ShippingSpecification.ForRegion(null!));
+
+        Assert.Equal("region", exception.ParamName);
+    }
+
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public void CompositionRejectsAMissingRuleBeforeEvaluatingAnOrder(bool useAnd)
+    {
+        var paid = ShippingSpecification.Paid;
+
+        var exception = Assert.Throws<ArgumentNullException>(() => useAnd ? paid.And(null!) : paid.Or(null!));
+
+        Assert.Equal("other", exception.ParamName);
+        Assert.True(paid.IsSatisfiedBy(new ShippingOrder(101, "Central", true)));
+    }
 }

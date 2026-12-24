@@ -46,7 +46,7 @@ A single switch is clear when the approval ladder is permanent. Reordering steps
 
 ## With the Pattern
 
-An `ApprovalHandler` represents one role, one limit, and an optional successor. Each handler applies the same local rule, so the caller can decide the path when it assembles the chain.
+An `ApprovalHandler` represents one nonempty role name, one nonnegative approval limit, and an optional successor. Each handler applies the same local rule, so the caller can decide the path when it assembles the chain. A handler with a zero limit forwards every valid positive request to its successor.
 
 ```csharp
 var manager = new ApprovalHandler("Manager", 1000m);
@@ -61,7 +61,7 @@ var approver = teamLead.Approve(450m);
 ```mermaid
 classDiagram
     class ApprovalHandler {
-        +Approve(decimal amount) string
+        +Approve(decimal amount) string?
     }
     ApprovalHandler --> "0..1" ApprovalHandler : next
 ```
@@ -131,6 +131,7 @@ Scenario: Expense approvals
 
 - `FirstEligibleHandlerApprovesOrTheChainDeclines` checks all three approval levels and the result when nobody can approve.
 - `InvalidAmountIsRejected` checks that an amount outside the valid input range is rejected before routing.
+- The handler construction tests reject empty names and negative limits and verify that a zero-limit handler passes a request along the chain.
 
 ## When to Use
 

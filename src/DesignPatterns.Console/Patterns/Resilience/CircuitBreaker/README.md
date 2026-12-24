@@ -30,6 +30,10 @@ A circuit breaker interrupts a circuit during a fault. A reset lets the system c
 
 Call the provider on every quote request and return its result. Once repeated failures become likely, continued calls add work to an already failing path.
 
+```csharp
+var quoteAvailable = requestQuote();
+```
+
 ## With the Pattern
 
 CircuitBreaker counts consecutive expected failures while Closed. It becomes Open at the threshold and blocks calls during the cooldown. The next call enters HalfOpen and runs a single probe. Success closes the circuit. A failed or throwing probe opens it again. The demonstration uses a clock advanced by the runner and synchronous state scoped to one breaker. A nested call on the same breaker returns `Blocked` immediately. Only the outer attempt contributes to the state and failure count. Different breakers can execute independently.
@@ -42,6 +46,8 @@ var breaker = new CircuitBreaker(2, TimeSpan.FromSeconds(30), () => now);
 var result = breaker.Execute(() => false);
 ```
 
+[Full runnable example](CircuitBreakerExample.cs)
+
 ## UML Class Diagram
 
 ```mermaid
@@ -53,7 +59,9 @@ classDiagram
 
 ## File-by-File Explanation
 
-| File | Responsibility |
+The `CircuitBreaker` folder contains the runner and its participating types. Start with [CircuitBreaker.cs](CircuitBreaker.cs) and follow the state transitions and then the simulated clock in CircuitBreakerExample.
+
+| File | Role and responsibility |
 | --- | --- |
 | [CircuitBreakerExample.cs](CircuitBreakerExample.cs) | Runs failed quotes, a blocked call, and a successful probe with a controlled clock. |
 | [CircuitBreaker.cs](CircuitBreaker.cs) | Owns the failure threshold, cooldown, and state transitions. |
@@ -62,7 +70,9 @@ classDiagram
 
 ## Step-by-Step Execution
 
-Start with [CircuitBreakerExample.cs](CircuitBreakerExample.cs). Fail two quotes and observe the circuit opening. Try a call during cooldown. Advance the clock by 30 seconds, then watch the next attempt enter HalfOpen before the successful probe closes it.
+1. Fail two shipping quotes to open the circuit.
+2. Try a call during cooldown and observe that it is blocked.
+3. Advance the clock by 30 seconds. The next call enters HalfOpen and the successful probe closes the circuit.
 
 ```bash
 dotnet run --project src/DesignPatterns.Console -c Release --no-build -- --run "Circuit Breaker"
@@ -83,6 +93,10 @@ Probe result: Succeeded, circuit Closed
 
 The tests cover opening at the threshold, blocking without executing the operation, one probe, reset after success, and reopening after a failed or throwing probe. They also cover blocked nested execution, recovery after a closed-state exception, and independent breaker instances. The clock failure tests cover repeated clock errors, preservation of the original probe exception, and a full cooldown before a successful or failed recovery probe. [CircuitBreakerTests.cs](../../../../../tests/DesignPatterns.Tests/Resilience/CircuitBreakerTests.cs)
 
+## Advantages and Disadvantages
+
+Blocking calls during a failure period reduces work against a failing dependency. A breaker needs meaningful failure criteria and a recovery policy that avoids reopening too early.
+
 ## When to Use
 
 Add a circuit breaker around a dependency whose repeated failures can hurt callers or the dependency itself.
@@ -90,6 +104,14 @@ Add a circuit breaker around a dependency whose repeated failures can hurt calle
 ## When Not to Use
 
 Use simpler error handling for a local computation that fails validation. Choose a production implementation with concurrency-safe state, failure classification, and diagnostics for shared traffic.
+
+## Real-World Use Cases
+
+Remote quotation services, a repeatedly unavailable search backend, and calls to a dependency experiencing sustained faults.
+
+## Common Beginner Mistakes
+
+Allowing every caller to probe as soon as the cooldown expires can overwhelm a recovering dependency. Shared production traffic needs synchronized probe admission.
 
 ## Practical Exercise
 
@@ -99,4 +121,14 @@ Return false from the recovery probe. Use the controlled clock to show that the 
 
 [Retry](../Retry/README.md) repeats selected attempts. [State](../../Behavioral/State/README.md) is another way to model state-dependent behavior.
 
-[Back to Resilience](../README.md) · [Pattern index](../../../../../docs/PATTERN_INDEX.md) · [Learning guide](../../../../../docs/LEARNING_GUIDE.md)
+## Summary
+
+Count eligible failures, pause calls for the cooldown and use a controlled probe to decide whether to resume.
+
+## Navigation
+
+[Repository home](../../../../../README.md) · [Pattern index](../../../../../docs/PATTERN_INDEX.md) · [Back to Resilience](../README.md) · [Modern lesson order](../../../../../docs/LEARNING_GUIDE.md#modern-lesson-order) · [Related patterns](#related-patterns)
+
+| Previous pattern | Next pattern |
+| --- | --- |
+| [Retry](../Retry/README.md) | [Publisher-Subscriber](../../Integration/PublisherSubscriber/README.md) |

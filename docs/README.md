@@ -9,7 +9,7 @@ Start by [running a pattern](GETTING_STARTED.md). Then open its lesson from the 
 | [Pattern index](PATTERN_INDEX.md) | Find a lesson, its difficulty, and the runner by pattern name. |
 | [Pattern comparison](PATTERN_COMPARISON.md) | Decide between patterns that look similar or solve related problems. |
 | [Architecture](ARCHITECTURE.md) | Trace a command through the console, catalog, and runner. |
-| [Roadmap](ROADMAP.md) | See which lessons are available and how future examples are planned. |
+| [Roadmap](ROADMAP.md) | See the completed modern expansion and how all 38 lessons fit together. |
 
 ## For contributors
 

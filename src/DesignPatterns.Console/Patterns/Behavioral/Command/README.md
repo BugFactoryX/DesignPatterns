@@ -41,7 +41,7 @@ Direct method calls are enough when edits take effect immediately and never need
 
 ## With the Pattern
 
-`AppendTextCommand` binds the text and target buffer into an object. `CommandHistory` operates on the command interface, which lets it store and reverse edits without knowing their details.
+`AppendTextCommand` binds the text and target buffer into an object. `CommandHistory` operates on the command interface, which lets it store and reverse edits without knowing their details. The buffer rejects null text before an append or removal can change state or enter the history. The history rejects a nested execution or undo on the same instance while a command is running. This keeps the command being undone at the top of the stack and permits a retry after failure.
 
 ```csharp
 var buffer = new TextBuffer();
@@ -158,6 +158,9 @@ After undo: Hello
 - `CommandsUndoInReverseExecutionOrder` verifies the stack behavior.
 - `UndoRejectsAnOutOfOrderEditWithoutLosingHistory` checks that an invalid reversal preserves the stored history.
 - `ACommandCannotBeRecordedTwiceWithoutUndo` checks that the same already executed append cannot be applied twice.
+- `UndoRejectsNestedExecutionAndKeepsTheOriginalCommandForRetry` and `ExecutionRejectsNestedUndoWithoutRemovingAnEarlierEdit` check that nested operations preserve the history.
+- `MissingCommandLeavesHistoryAvailable` verifies that the history rejects a null command.
+- `NullTextDoesNotCreateAnUndoableEdit` and `RemovingNullExpectedTextIsRejected` check that invalid text leaves the buffer and undo history intact.
 
 ## When to Use
 

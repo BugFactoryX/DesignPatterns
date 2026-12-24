@@ -30,6 +30,16 @@ A ticket counter either hands you the requested tickets or tells you why the ord
 
 A Boolean can record whether the order went through. As rejection reasons grow, callers need extra state or duplicated checks to tell the customer what happened.
 
+```csharp
+if (quantity <= 0 || quantity > availableUnits)
+{
+    return false;
+}
+
+availableUnits -= quantity;
+return true;
+```
+
 ## With the Pattern
 
 OrderStock validates before changing inventory and returns an OrderPlacementResult. It can contain an accepted quantity or an OrderRejection. The runner decides which text to show. Use such results for expected business rejections. Unexpected faults, such as a failure to load real inventory data, can still propagate as exceptions.
@@ -38,6 +48,8 @@ OrderStock validates before changing inventory and returns an OrderPlacementResu
 var stock = new OrderStock(5);
 var result = stock.PlaceOrder(2);
 ```
+
+[Full runnable example](ResultExample.cs)
 
 ## UML Class Diagram
 
@@ -51,7 +63,9 @@ classDiagram
 
 ## File-by-File Explanation
 
-| File | Responsibility |
+The `Result` folder contains the runner and its participating types. Start with [OrderPlacementResult.cs](OrderPlacementResult.cs) and follow the accepted and rejected outcomes back to OrderStock.
+
+| File | Role and responsibility |
 | --- | --- |
 | [ResultExample.cs](ResultExample.cs) | Runs a valid order and two rejected orders and translates their reasons into console text. |
 | [OrderStock.cs](OrderStock.cs) | Checks quantities and updates inventory only on acceptance. |
@@ -60,7 +74,9 @@ classDiagram
 
 ## Step-by-Step Execution
 
-Start with [ResultExample.cs](ResultExample.cs). Start with five units. Place an order for two, then try zero and an order larger than the three units left. Follow the runner's message for each result.
+1. Start with five units and place an order for two.
+2. Try zero and then four units. Inspect the different rejection reasons.
+3. Check that the stock still contains three units.
 
 ```bash
 dotnet run --project src/DesignPatterns.Console -c Release --no-build -- --run Result
@@ -80,6 +96,10 @@ Stock remaining: 3
 
 The accepted outcome contains its quantity and consumes stock. Nonpositive and oversized requests return their specific reasons and leave stock unchanged. [ResultTests.cs](../../../../../tests/DesignPatterns.Tests/Application/ResultTests.cs)
 
+## Advantages and Disadvantages
+
+A typed outcome gives callers a reason they can handle without repeating stock rules. Callers must inspect the outcome and an expanded rejection set may require new presentation messages.
+
 ## When to Use
 
 Return a result when the caller can take different actions for several expected outcomes.
@@ -87,6 +107,14 @@ Return a result when the caller can take different actions for several expected 
 ## When Not to Use
 
 Return the value directly when the operation has one successful outcome and the caller has no business rejection to handle.
+
+## Real-World Use Cases
+
+Booking availability checks, voucher redemption, and order validation with several expected rejection reasons.
+
+## Common Beginner Mistakes
+
+Returning success before checking every business constraint can leave stock changed after a rejection. Validate before applying the accepted change.
 
 ## Practical Exercise
 
@@ -96,4 +124,14 @@ Add a per-order limit. Give its rejection a typed reason and verify that a rejec
 
 [State](../../Behavioral/State/README.md) shows how the current lifecycle state can determine which operations are allowed.
 
-[Back to Application & Data](../README.md) · [Pattern index](../../../../../docs/PATTERN_INDEX.md) · [Learning guide](../../../../../docs/LEARNING_GUIDE.md)
+## Summary
+
+Keep business rejections typed and ensure they leave the inventory unchanged.
+
+## Navigation
+
+[Repository home](../../../../../README.md) · [Pattern index](../../../../../docs/PATTERN_INDEX.md) · [Back to Application & Data](../README.md) · [Modern lesson order](../../../../../docs/LEARNING_GUIDE.md#modern-lesson-order) · [Related patterns](#related-patterns)
+
+| Previous pattern | Next pattern |
+| --- | --- |
+| [Simple Factory](../SimpleFactory/README.md) | [Repository](../Repository/README.md) |

@@ -44,6 +44,8 @@ Calling two displays directly works for a fixed pair. A list of hard-coded recei
 
 `Stock` owns subscriptions and synchronously dispatches accepted price changes in FIFO order. Each queued notification owns its recipient snapshot. Reentrant calls queue later changes, and callback failures are collected and reported after delivery. Each accepted change updates `Price` immediately. The outermost `SetPrice()` reports collected callback failures as an `AggregateException` after the queue has drained.
 
+This example supports reentrant updates on one caller thread. Concurrent producers need their own synchronization and dispatch policy.
+
 ```csharp
 var stock = new Stock("ACME", 100m);
 var display = new PriceDisplay();

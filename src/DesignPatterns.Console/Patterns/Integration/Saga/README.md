@@ -22,13 +22,26 @@ Coordinate independently committed business steps and define the compensating wo
 
 If payment succeeds and confirmation fails, returning an error to checkout does nothing about the captured payment or reserved stock. A partial failure needs an explicit outcome.
 
+## Real-World Analogy
+
+Planning a trip can involve booking a flight, a hotel and transport separately. If the last booking fails, the earlier bookings each have their own cancellation or refund process.
+
 ## Without the Pattern
 
 Call order creation, inventory, payment, and confirmation in sequence. A try/catch can report the failed call. It still needs to know which earlier steps completed and which business operation can compensate each one.
 
+```csharp
+createOrder();
+reserveInventory();
+processPayment();
+confirmOrder();
+```
+
 ## With the Pattern
 
 `OrderSaga` runs the checkout steps in order and records each completed step. When a step is rejected, it visits the completed list in reverse and attempts its compensations. A failed compensation is recorded so recovery can be considered separately. The runner prints both the attempt outcomes and the actual order, inventory, and payment state.
+
+The checkout's optional scripted failures must identify a defined forward step or compensation. Invalid simulation inputs are rejected when the checkout is constructed.
 
 ```csharp
 var order = new CheckoutOrder(SagaStep.ConfirmOrder, SagaCompensation.RefundPayment);
@@ -38,6 +51,8 @@ writeLine($"Payment captured: {order.PaymentCaptured}");
 ```
 
 Both values are true in this case. Inventory release and cancellation can succeed while the refund still needs attention.
+
+[Full runnable example](SagaExample.cs)
 
 ## UML Class Diagram
 
@@ -79,7 +94,9 @@ sequenceDiagram
 
 ## File-by-File Explanation
 
-| File | Responsibility |
+The `Saga` folder contains the runner and its participating types. Start with [OrderSaga.cs](OrderSaga.cs) and follow the forward steps and reverse compensations before inspecting CheckoutOrder's resulting state.
+
+| File | Role and responsibility |
 | --- | --- |
 | [SagaExample.cs](SagaExample.cs) | Runs success, failed confirmation, and failed refund. Prints the observed state after each run. |
 | [OrderSaga.cs](OrderSaga.cs) | Owns the fixed checkout sequence and compensates completed steps in reverse. |
@@ -126,7 +143,7 @@ Checkout needs attention because compensation failed.
 
 ## Unit Tests Explained
 
-The tests assert the four successful steps, an early failure with no compensations, payment rejection with only completed work compensated, reverse order after confirmation fails, and the observed state after a failed refund. They also verify that a completed checkout cannot be started again on the same state. [SagaTests.cs](../../../../../tests/DesignPatterns.Tests/Integration/SagaTests.cs)
+The tests assert the four successful steps, an early failure with no compensations, payment rejection with only completed work compensated, reverse order after confirmation fails, and the observed state after a failed refund. They also verify that a completed checkout cannot be started again on the same state and that undefined scripted steps or compensations are rejected. [SagaTests.cs](../../../../../tests/DesignPatterns.Tests/Integration/SagaTests.cs)
 
 ## Advantages and Disadvantages
 
@@ -149,6 +166,14 @@ A database rollback discards uncommitted changes inside one transaction. A Saga 
 
 This lesson uses orchestration. One object owns the sequence and calls each participant operation. In choreography, participants react to events and publish the next outcomes. The demo keeps the whole checkout in memory. A real distributed implementation needs durable progress, correlation IDs, idempotent steps and compensations, resumption after a restart, and a way to reconcile uncertain outcomes. [Azure Architecture Center Saga pattern](https://learn.microsoft.com/en-us/azure/architecture/patterns/saga)
 
+## Real-World Use Cases
+
+Multi-service checkout, booking several travel services, and workflows that reserve resources and later confirm or release them.
+
+## Common Beginner Mistakes
+
+Running every compensation after a failure can reverse work that never completed. Record completed steps and report unsuccessful recovery actions separately.
+
 ## Practical Exercise
 
 Configure rejection at ProcessPayment and predict which compensations run. Then configure rejection of ReleaseInventory during that path and inspect the stock and payment flags.
@@ -157,4 +182,14 @@ Configure rejection at ProcessPayment and predict which compensations run. Then 
 
 [Unit of Work](../../Application/UnitOfWork/README.md) groups a local transaction. [Transactional Outbox](../TransactionalOutbox/README.md) can carry events between independently owned services. Compare [Saga and Unit of Work](../../../../../docs/PATTERN_COMPARISON.md#saga-vs-unit-of-work).
 
-[Back to Integration](../README.md) · [Pattern index](../../../../../docs/PATTERN_INDEX.md) · [Learning guide](../../../../../docs/LEARNING_GUIDE.md)
+## Summary
+
+Base compensation on the steps that actually committed, attempt recovery in reverse order and retain unresolved outcomes for reconciliation.
+
+## Navigation
+
+[Repository home](../../../../../README.md) · [Pattern index](../../../../../docs/PATTERN_INDEX.md) · [Back to Integration](../README.md) · [Modern lesson order](../../../../../docs/LEARNING_GUIDE.md#modern-lesson-order) · [Related patterns](#related-patterns)
+
+| Previous pattern | Next pattern |
+| --- | --- |
+| [Transactional Inbox](../TransactionalInbox/README.md) | [Review the pattern comparisons](../../../../../docs/PATTERN_COMPARISON.md) |

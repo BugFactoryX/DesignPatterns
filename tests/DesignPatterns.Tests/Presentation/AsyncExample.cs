@@ -1,4 +1,4 @@
-namespace DesignPatterns.Tests.Common;
+namespace DesignPatterns.Tests.Presentation;
 
 internal sealed class AsyncExample(Func<CancellationToken, Task> run) : IPatternExample
 {

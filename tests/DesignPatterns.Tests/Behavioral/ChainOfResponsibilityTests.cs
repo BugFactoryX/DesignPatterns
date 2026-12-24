@@ -25,4 +25,34 @@ public sealed class ChainOfResponsibilityTests
 
         Assert.Throws<ArgumentOutOfRangeException>(() => chain.Approve(0m));
     }
+
+    [Theory]
+    [InlineData(null)]
+    [InlineData("")]
+    [InlineData("  ")]
+    public void HandlerRequiresANonemptyApprovalRole(string? role)
+    {
+        var exception = Assert.ThrowsAny<ArgumentException>(() => new ApprovalHandler(role!, 100m));
+
+        Assert.Equal("role", exception.ParamName);
+    }
+
+    [Fact]
+    public void HandlerRejectsANegativeApprovalLimit()
+    {
+        var exception = Assert.Throws<ArgumentOutOfRangeException>(() => new ApprovalHandler("Team Lead", -1m));
+
+        Assert.Equal("limit", exception.ParamName);
+    }
+
+    [Fact]
+    public void AHandlerWithoutApprovalAuthorityForwardsTheRequest()
+    {
+        var manager = new ApprovalHandler("Manager", 100m);
+        var reviewer = new ApprovalHandler("Reviewer", 0m, manager);
+
+        var approver = reviewer.Approve(10m);
+
+        Assert.Equal("Manager", approver);
+    }
 }

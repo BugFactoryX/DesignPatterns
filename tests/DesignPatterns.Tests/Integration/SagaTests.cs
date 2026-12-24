@@ -88,4 +88,18 @@ public sealed class SagaTests
         Assert.Equal(CheckoutStatus.Confirmed, order.Status);
         Assert.True(order.PaymentCaptured);
     }
+
+    [Fact]
+    public void CheckoutRejectsAnUndefinedScriptedStepOrCompensation()
+    {
+        const SagaStep undefinedStep = (SagaStep)99;
+        const SagaCompensation undefinedCompensation = (SagaCompensation)99;
+
+        var stepFailure = Assert.Throws<ArgumentOutOfRangeException>(() => new CheckoutOrder(undefinedStep));
+        var compensationFailure = Assert.Throws<ArgumentOutOfRangeException>(
+            () => new CheckoutOrder(rejectedCompensation: undefinedCompensation));
+
+        Assert.Equal("rejectedStep", stepFailure.ParamName);
+        Assert.Equal("rejectedCompensation", compensationFailure.ParamName);
+    }
 }

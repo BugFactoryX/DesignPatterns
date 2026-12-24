@@ -30,6 +30,11 @@ A print dialog lets you choose a layout. The application hands the receipt to th
 
 Start with a conditional in the checkout that chooses the text layout. That works for one screen. Multiple callers would have to repeat the same choices and remember to handle new formats.
 
+```csharp
+IReceiptFormatter formatter = compact ? new CompactReceiptFormatter() : new PlainTextReceiptFormatter();
+var receipt = formatter.Format("A-100", 42.50m);
+```
+
 ## With the Pattern
 
 ReceiptFormatterFactory receives the typed ReceiptFormat and creates the matching IReceiptFormatter. The caller calls Format on the result. Factory Method puts the choice in a creator subclass that participates in a shared workflow. This example keeps the choice in one factory method on a static type.
@@ -38,6 +43,8 @@ ReceiptFormatterFactory receives the typed ReceiptFormat and creates the matchin
 var formatter = ReceiptFormatterFactory.Create(ReceiptFormat.Compact);
 var receipt = formatter.Format("A-100", 42.50m);
 ```
+
+[Full runnable example](SimpleFactoryExample.cs)
 
 ## UML Class Diagram
 
@@ -54,7 +61,9 @@ classDiagram
 
 ## File-by-File Explanation
 
-| File | Responsibility |
+The `SimpleFactory` folder contains the runner and its participating types. Start with [ReceiptFormatterFactory.cs](ReceiptFormatterFactory.cs) and trace the enum selection to the formatter's shared contract.
+
+| File | Role and responsibility |
 | --- | --- |
 | [SimpleFactoryExample.cs](SimpleFactoryExample.cs) | Runs both formats with the same order number and total. |
 | [ReceiptFormat.cs](ReceiptFormat.cs) | Names the formats a caller can request. |
@@ -65,7 +74,9 @@ classDiagram
 
 ## Step-by-Step Execution
 
-Start with [SimpleFactoryExample.cs](SimpleFactoryExample.cs). Start at the runner and follow one format into the factory switch. The formatter produces the receipt, then the runner repeats the call with the same data and the other format.
+1. Follow the first format into the factory switch.
+2. Use its formatter to produce the receipt for order A-100.
+3. Repeat with the other format and the same order and total.
 
 ```bash
 dotnet run --project src/DesignPatterns.Console -c Release --no-build -- --run "Simple Factory"
@@ -83,6 +94,10 @@ Order A-100, total 42.50 EUR
 
 The format cases assert the actual receipt text. An unknown enum value must be rejected before the caller receives a formatter. [SimpleFactoryTests.cs](../../../../../tests/DesignPatterns.Tests/Application/SimpleFactoryTests.cs)
 
+## Advantages and Disadvantages
+
+A single construction rule keeps format selection consistent across callers. The factory needs an explicit change whenever a new format is introduced.
+
 ## When to Use
 
 Use a factory when more than one caller needs the same construction choices.
@@ -90,6 +105,14 @@ Use a factory when more than one caller needs the same construction choices.
 ## When Not to Use
 
 Construct the type at the call site when one type meets a single caller's needs.
+
+## Real-World Use Cases
+
+Report export with a few supported file types, display layout selection, and notification message formatting.
+
+## Common Beginner Mistakes
+
+Returning a concrete formatter from the factory exposes type-specific construction details to callers. Keep the shared formatter contract at the boundary.
 
 ## Practical Exercise
 
@@ -99,4 +122,14 @@ Add an itemized format and a test. Count how many places need to know about the 
 
 [Factory Method](../../Creational/FactoryMethod/README.md) shows a creator subclass supplying one step of a shared workflow.
 
-[Back to Application & Data](../README.md) · [Pattern index](../../../../../docs/PATTERN_INDEX.md) · [Learning guide](../../../../../docs/LEARNING_GUIDE.md)
+## Summary
+
+The factory owns the format choice and the formatter owns the resulting text.
+
+## Navigation
+
+[Repository home](../../../../../README.md) · [Pattern index](../../../../../docs/PATTERN_INDEX.md) · [Back to Application & Data](../README.md) · [Modern lesson order](../../../../../docs/LEARNING_GUIDE.md#modern-lesson-order) · [Related patterns](#related-patterns)
+
+| Previous pattern | Next pattern |
+| --- | --- |
+| [Start of the modern lesson order](../../../../../docs/LEARNING_GUIDE.md#modern-lesson-order) | [Result](../Result/README.md) |

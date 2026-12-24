@@ -12,5 +12,5 @@ public sealed class Radio : IDevice
 
     public void TurnOff() => IsPoweredOn = false;
 
-    public void SetVolume(int volume) => Volume = Math.Clamp(volume, IDevice.MinimumVolume, IDevice.MaximumVolume);
+    public void SetVolume(int volume) => Volume = IDevice.ClampVolume(volume);
 }

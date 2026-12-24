@@ -4,7 +4,21 @@ The solution contains one executable and one test project. The project reference
 
 ## Project layout
 
-The executable owns startup, presentation, and examples. The test project references the executable and mirrors its six pattern categories. The original GoF examples stay in Creational, Structural, and Behavioral. The modern examples live in Application, Resilience, and Integration alongside their local domain types. [Project structure](../README.md#project-structure)
+The executable owns startup, presentation, and examples. The test project references the executable and mirrors its functional responsibilities. The original GoF examples stay in Creational, Structural, and Behavioral. The modern examples live in Application, Resilience, and Integration alongside their local domain types. [Project structure](../README.md#project-structure)
+
+```text
+src/DesignPatterns.Console/
+├── Program.cs
+├── Common/                 Catalog and runner contracts
+├── Presentation/           CLI, menus and rendering
+└── Patterns/
+    └── <Category>/<Pattern>/   Runner, pattern types and lesson
+
+tests/DesignPatterns.Tests/
+├── Common/                 Catalog fixtures
+├── Presentation/           CLI, menu and runner integration fixtures
+└── <Category>/             Pattern-specific behavior fixtures
+```
 
 ## Startup and execution
 
@@ -37,13 +51,13 @@ flowchart TD
 
 ## Registry and dependencies
 
-The registry constructs one runner per pattern explicitly. Its read-only list is the order for browsing and run-all. It filters by category and searches display names case-insensitively. It rejects duplicate names and undefined categories during construction. The menu and CLI share the same registry instance. [PatternRegistry](../src/DesignPatterns.Console/Common/PatternRegistry.cs)
+The registry constructs one runner per pattern explicitly. Its read-only list is the order for browsing and run-all. It filters by category and searches display names case-insensitively. It rejects null entries, duplicate names and undefined categories during construction. The menu and CLI share the same registry instance. [PatternRegistry](../src/DesignPatterns.Console/Common/PatternRegistry.cs)
 
 Each runner provides scenario metadata, assembles new objects for the demonstration, and writes plain-text lines through the supplied `Action<string>` delegate. The renderer awaits `RunAsync` and passes the caller's token through menus, guide reads, and example execution. Timeout and Bulkhead await the work they coordinate. Synchronous examples use the same contract through a default implementation that checks cancellation before calling their existing `Run`. The top-level CLI relies on normal terminal process interruption. [IPatternExample](../src/DesignPatterns.Console/Common/IPatternExample.cs) · [ISynchronousPatternExample](../src/DesignPatterns.Console/Common/ISynchronousPatternExample.cs)
 
 The entry point and presentation own the Spectre.Console dependency. The 38 lessons each assemble their own collaborators. Application and integration lessons demonstrate persistence, messaging, and compensation using local objects and in-memory state. The executable runs offline. [Console project](../src/DesignPatterns.Console/DesignPatterns.Console.csproj) · [Integration patterns](../src/DesignPatterns.Console/Patterns/Integration/README.md)
 
-The [project file](../src/DesignPatterns.Console/DesignPatterns.Console.csproj) copies guides into both build and publish output. The renderer forms the folder name with invariant title casing and removes spaces and hyphens. Chain of Responsibility uses `ChainOfResponsibility`, Cache-Aside uses `CacheAside`, and CQRS retains its uppercase name. It uses the category and the application output directory to find the guide, and reads the shared comparisons from `Docs/PATTERN_COMPARISON.md`.
+The [project file](../src/DesignPatterns.Console/DesignPatterns.Console.csproj) copies guides into both build and publish output. The renderer forms the folder name with invariant title casing and removes spaces and hyphens. Chain of Responsibility uses `ChainOfResponsibility`, Cache-Aside uses `CacheAside`, and CQRS retains its uppercase name. The resolved name must identify a single portable folder. The renderer uses the category and application output directory to find that guide, and reads the shared comparisons from `Docs/PATTERN_COMPARISON.md`.
 
 The pattern menu reads the difficulty from the packaged lesson when it is available. The renderer prints the complete Markdown text with emphasized headings. Use GitHub to render diagrams and follow links. The tests compare the documented output with the runner's actual output.
 

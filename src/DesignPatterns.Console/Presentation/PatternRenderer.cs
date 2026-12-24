@@ -8,6 +8,7 @@ public sealed class PatternRenderer(IAnsiConsole console)
     private const string ComparisonDirectory = "Docs";
     private const string PatternGuide = "README.md";
     private const string ComparisonGuide = "PATTERN_COMPARISON.md";
+    private const string ReservedDeviceNumbers = "123456789¹²³";
     private const int MenuPrefixWidth = 2;
     private const string MenuSeparator = " - ";
 
@@ -167,11 +168,34 @@ public sealed class PatternRenderer(IAnsiConsole console)
         return width < console.Profile.Width ? $"{label}[grey]{MenuSeparator}{Markup.Escape(description)}[/]" : label;
     }
 
-    private static string PatternGuidePath(IPatternExample example)
+    private static string? PatternGuidePath(IPatternExample example)
     {
         var folder = CultureInfo.InvariantCulture.TextInfo.ToTitleCase(example.Name)
             .Replace(" ", string.Empty).Replace("-", string.Empty);
+        if (!IsPortableFolder(folder))
+        {
+            return null;
+        }
+
         return Path.Combine(AppContext.BaseDirectory, PatternDirectory, example.Category.ToString(), folder, PatternGuide);
+    }
+
+    private static bool IsPortableFolder(string folder)
+    {
+        if (folder.Length == 0 || folder.EndsWith('.') || folder.Any(char.IsControl) ||
+            folder.IndexOfAny(['/', '\\', ':', '<', '>', '"', '|', '?', '*']) >= 0)
+        {
+            return false;
+        }
+
+        var stem = folder.Split('.', 2)[0].ToUpperInvariant();
+        if (stem is "CON" or "PRN" or "AUX" or "NUL")
+        {
+            return false;
+        }
+
+        return !(stem.Length == 4 && ReservedDeviceNumbers.Contains(stem[3]) &&
+            (stem.StartsWith("COM", StringComparison.Ordinal) || stem.StartsWith("LPT", StringComparison.Ordinal)));
     }
 
     private static string? ReadDifficulty(string guide)
@@ -187,7 +211,7 @@ public sealed class PatternRenderer(IAnsiConsole console)
         return line?.Split("**", 3) is [_, { Length: > 0 } difficulty, _] ? difficulty : null;
     }
 
-    private async Task ShowMarkdownAsync(string title, string path, CancellationToken cancellationToken)
+    private async Task ShowMarkdownAsync(string title, string? path, CancellationToken cancellationToken)
     {
         var markdown = await ReadMarkdownAsync(path, cancellationToken);
         if (markdown is null)
@@ -218,8 +242,14 @@ public sealed class PatternRenderer(IAnsiConsole console)
         console.WriteLine();
     }
 
-    private static async Task<string?> ReadMarkdownAsync(string path, CancellationToken cancellationToken)
+    private static async Task<string?> ReadMarkdownAsync(string? path, CancellationToken cancellationToken)
     {
+        cancellationToken.ThrowIfCancellationRequested();
+        if (path is null)
+        {
+            return null;
+        }
+
         try
         {
             return await File.ReadAllTextAsync(path, cancellationToken);

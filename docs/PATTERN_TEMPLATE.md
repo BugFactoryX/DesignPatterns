@@ -4,6 +4,8 @@ Use the registered display name as the title. Build one lesson around the actual
 
 Use the [engineering guidelines](engineering-guidelines.md) for the runnable example and its implementation excerpts. Check exact path casing, consumed results, diagram participants, and the recorded output when the example changes.
 
+Each lesson covers the topics in this outline. Combine closely related material when it reads more clearly in one section. The direct approach and its limitations can share **Without the Pattern**. The participant roles and folder layout can be included in **File-by-File Explanation**. The advantages and disadvantages can share one heading. Keep **Difficulty** and **Expected Output** in their exact forms because the console and tests consume them.
+
 | Heading | What to include |
 |---|---|
 | Pattern Overview | Introduce the example and link its category. |

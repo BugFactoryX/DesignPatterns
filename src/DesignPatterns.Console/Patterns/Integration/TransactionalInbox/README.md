@@ -22,9 +22,17 @@ Make local message processing idempotent. Given the same already-applied message
 
 A fulfillment event says to deduct three units. If a broker repeats the event after the warehouse commits the deduction, applying it twice corrupts the stock count.
 
+## Real-World Analogy
+
+A warehouse clerk files a numbered delivery slip only when the stock book is updated. A repeated slip can be recognized by its number instead of deducting stock again.
+
 ## Without the Pattern
 
 Deduct the units on every delivery. Keeping a separate list of seen messages helps only while the stock change and that list stay in sync. Recording an ID before updating stock can also prevent a needed retry after a failed update.
+
+```csharp
+availableUnits -= message.Quantity;
+```
 
 ## With the Pattern
 
@@ -40,6 +48,8 @@ var repeated = inbox.Process(message);
 `first` is Applied and `repeated` is Duplicate. The remaining stock is one unit after either call.
 
 The optional `beforeCommit` callback can inspect the current snapshot and simulate a write failure. An attempt to restock or apply another message on the same inbox from that callback throws `InvalidOperationException` before the nested write. If the callback throws, the inbox keeps the previous snapshot and can retry the message later.
+
+[Full runnable example](TransactionalInboxExample.cs)
 
 ## UML Class Diagram
 
@@ -70,7 +80,9 @@ sequenceDiagram
 
 ## File-by-File Explanation
 
-| File | Responsibility |
+The `TransactionalInbox` folder contains the runner and its participating types. Start with [FulfillmentInbox.cs](FulfillmentInbox.cs) and follow the duplicate check, stock validation, and snapshot commit.
+
+| File | Role and responsibility |
 | --- | --- |
 | [TransactionalInboxExample.cs](TransactionalInboxExample.cs) | Receives a fulfillment message, replenishes stock, and simulates a replay. |
 | [FulfillmentMessage.cs](FulfillmentMessage.cs) | Carries a stable message ID and the number of units to deduct. |
@@ -119,6 +131,14 @@ Use a naturally idempotent local operation when it already protects the complete
 
 This single-threaded example keeps its stock and success IDs in memory. Both disappear on restart. A durable inbox uses the same transaction for processed IDs and consumer-owned state, often with a uniqueness constraint scoped to the consumer. Its guarantee covers that local transaction. External effects such as a payment or email require their own idempotency key or reliable handoff. [Idempotent Consumer pattern](https://microservices.io/patterns/communication-style/idempotent-consumer.html)
 
+## Real-World Use Cases
+
+Warehouse deductions from redelivered fulfillment events, order status consumers, and local accounting event processing with stable message identities.
+
+## Common Beginner Mistakes
+
+Recording the message ID in a separate commit can prevent a retry even when the stock change failed. Update both parts in the same transaction.
+
 ## Practical Exercise
 
 Deliver a second message with the same quantity and a new ID after restocking. Check that the ID, rather than the payload alone, determines whether the inbox treats a delivery as new.
@@ -127,4 +147,14 @@ Deliver a second message with the same quantity and a new ID after restocking. C
 
 [Transactional Outbox](../TransactionalOutbox/README.md) keeps outgoing event data alongside a producer's commit. [Publisher-Subscriber](../PublisherSubscriber/README.md) routes events to independent receivers. Compare [Outbox and Inbox](../../../../../docs/PATTERN_COMPARISON.md#transactional-outbox-vs-transactional-inbox).
 
-[Back to Integration](../README.md) · [Pattern index](../../../../../docs/PATTERN_INDEX.md) · [Learning guide](../../../../../docs/LEARNING_GUIDE.md)
+## Summary
+
+Record a processed message ID and its local business effect in one commit so redelivery preserves the result.
+
+## Navigation
+
+[Repository home](../../../../../README.md) · [Pattern index](../../../../../docs/PATTERN_INDEX.md) · [Back to Integration](../README.md) · [Modern lesson order](../../../../../docs/LEARNING_GUIDE.md#modern-lesson-order) · [Related patterns](#related-patterns)
+
+| Previous pattern | Next pattern |
+| --- | --- |
+| [Transactional Outbox](../TransactionalOutbox/README.md) | [Saga](../Saga/README.md) |

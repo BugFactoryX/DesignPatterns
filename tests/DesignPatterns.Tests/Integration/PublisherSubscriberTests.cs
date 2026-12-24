@@ -54,4 +54,42 @@ public sealed class PublisherSubscriberTests
 
         Assert.Equal(nextMessage, Assert.Single(laterReceiver));
     }
+
+    [Fact]
+    public void UndefinedTopicsAreRejectedAtTheBrokerBoundary()
+    {
+        var broker = new TopicBroker();
+        var received = new List<TopicMessage>();
+        const MessageTopic undefinedTopic = (MessageTopic)99;
+        broker.Subscribe(MessageTopic.Shipment, received.Add);
+        var shipment = new TopicMessage(MessageTopic.Shipment, "Order dispatched.");
+
+        Assert.Throws<ArgumentOutOfRangeException>(() => broker.Subscribe(undefinedTopic, received.Add));
+        Assert.Throws<ArgumentOutOfRangeException>(() => broker.Publish(new TopicMessage(undefinedTopic, "Invalid topic.")));
+        broker.Publish(shipment);
+
+        Assert.Equal(shipment, Assert.Single(received));
+    }
+
+    [Fact]
+    public void ASubscriberFailurePropagatesAndLaterPublicationsRemainPossible()
+    {
+        var broker = new TopicBroker();
+        var received = new List<TopicMessage>();
+        var subscriberFailure = new InvalidOperationException("Subscriber unavailable.");
+        Action<TopicMessage> failingReceiver = _ => throw subscriberFailure;
+        broker.Subscribe(MessageTopic.Shipment, failingReceiver);
+        broker.Subscribe(MessageTopic.Shipment, received.Add);
+        var shipment = new TopicMessage(MessageTopic.Shipment, "Order dispatched.");
+
+        var failure = Assert.Throws<InvalidOperationException>(() => broker.Publish(shipment));
+
+        Assert.Same(subscriberFailure, failure);
+        Assert.Empty(received);
+        Assert.True(broker.Unsubscribe(MessageTopic.Shipment, failingReceiver));
+
+        broker.Publish(shipment);
+
+        Assert.Equal(shipment, Assert.Single(received));
+    }
 }

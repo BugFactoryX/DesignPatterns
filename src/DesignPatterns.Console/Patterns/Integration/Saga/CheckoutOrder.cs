@@ -1,7 +1,26 @@
 namespace DesignPatterns.Console.Patterns.Integration.Saga;
 
-public sealed class CheckoutOrder(SagaStep? rejectedStep = null, SagaCompensation? rejectedCompensation = null)
+public sealed class CheckoutOrder
 {
+    private readonly SagaStep? _rejectedStep;
+    private readonly SagaCompensation? _rejectedCompensation;
+
+    public CheckoutOrder(SagaStep? rejectedStep = null, SagaCompensation? rejectedCompensation = null)
+    {
+        if (rejectedStep is { } step && !Enum.IsDefined(step))
+        {
+            throw new ArgumentOutOfRangeException(nameof(rejectedStep));
+        }
+
+        if (rejectedCompensation is { } compensation && !Enum.IsDefined(compensation))
+        {
+            throw new ArgumentOutOfRangeException(nameof(rejectedCompensation));
+        }
+
+        _rejectedStep = rejectedStep;
+        _rejectedCompensation = rejectedCompensation;
+    }
+
     public CheckoutStatus Status { get; private set; } = CheckoutStatus.New;
 
     public bool InventoryReserved { get; private set; }
@@ -10,7 +29,7 @@ public sealed class CheckoutOrder(SagaStep? rejectedStep = null, SagaCompensatio
 
     internal bool TryPerform(SagaStep step)
     {
-        if (step == rejectedStep)
+        if (step == _rejectedStep)
         {
             return false;
         }
@@ -38,7 +57,7 @@ public sealed class CheckoutOrder(SagaStep? rejectedStep = null, SagaCompensatio
 
     internal bool TryCompensate(SagaCompensation action)
     {
-        if (action == rejectedCompensation)
+        if (action == _rejectedCompensation)
         {
             return false;
         }

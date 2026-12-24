@@ -20,6 +20,29 @@ public sealed class PatternRegistryTests
         });
     }
 
+    [Fact]
+    public void CatalogRegistersEveryConcreteRunnerInItsOwnPatternNamespace()
+    {
+        var registry = new PatternRegistry();
+        var runners = typeof(IPatternExample).Assembly.GetTypes()
+            .Where(type => type.IsClass && !type.IsAbstract && typeof(IPatternExample).IsAssignableFrom(type))
+            .OrderBy(type => type.FullName, StringComparer.Ordinal);
+
+        var registered = registry.All.Select(example => example.GetType())
+            .OrderBy(type => type.FullName, StringComparer.Ordinal);
+
+        Assert.Equal(runners, registered);
+        Assert.All(registry.All, example =>
+        {
+            var runner = example.GetType();
+            Assert.EndsWith("Example", runner.Name, StringComparison.Ordinal);
+            var folder = runner.Name[..^"Example".Length];
+            var displayName = example.Name.Replace(" ", string.Empty).Replace("-", string.Empty);
+            Assert.Equal(displayName, folder, ignoreCase: true);
+            Assert.Equal($"DesignPatterns.Console.Patterns.{example.Category}.{folder}", runner.Namespace);
+        });
+    }
+
     [Theory]
     [InlineData(PatternCategory.Creational, 5)]
     [InlineData(PatternCategory.Structural, 7)]
@@ -72,6 +95,16 @@ public sealed class PatternRegistryTests
         IPatternExample[] examples = [new SingletonExample(), new SingletonExample()];
 
         Assert.Throws<ArgumentException>(() => new PatternRegistry(examples));
+    }
+
+    [Fact]
+    public void RegistrationRejectsANullCatalogEntry()
+    {
+        IPatternExample[] examples = [new SingletonExample(), null!];
+
+        var exception = Assert.Throws<ArgumentException>(() => new PatternRegistry(examples));
+
+        Assert.Equal("examples", exception.ParamName);
     }
 
     [Theory]

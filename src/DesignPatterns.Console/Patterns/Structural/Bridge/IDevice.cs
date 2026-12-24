@@ -14,4 +14,6 @@ public interface IDevice
     void TurnOff();
 
     void SetVolume(int volume);
+
+    internal static int ClampVolume(int volume) => Math.Clamp(volume, MinimumVolume, MaximumVolume);
 }

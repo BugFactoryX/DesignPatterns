@@ -22,9 +22,17 @@ Bound how long the caller waits for an operation. Pass the same time budget to w
 
 If the carrier takes a minute to respond, a checkout that awaits it directly can keep the customer on a loading screen for that minute. A customer who leaves checkout should also be able to cancel the request.
 
+## Real-World Analogy
+
+A customer agrees to wait five minutes for a table. At the agreed cutoff the customer can choose another plan even if a table becomes available later.
+
 ## Without the Pattern
 
 Await the quote task and show its price. This is straightforward for predictable work. A slow or stalled carrier can keep the wait open indefinitely unless the caller or transport already enforces a deadline.
+
+```csharp
+var quote = await responseTask;
+```
 
 ## With the Pattern
 
@@ -58,6 +66,10 @@ finally
 
 The snippet models a quote service that ignores cancellation. A cooperative service takes `deadline.RequestToken` when the request starts. The runner completes and observes the original task after observing the timeout.
 
+The controlled clock tracks the timer currently scheduled by the simulation. Firing, unscheduling, or disposing it releases the clock's active slot. An inactive timer can be rearmed when that slot is free. Rearming while another deadline is active is rejected.
+
+[Full runnable example](TimeoutExample.cs)
+
 ## UML Class Diagram
 
 ```mermaid
@@ -73,11 +85,13 @@ classDiagram
 
 ## File-by-File Explanation
 
-| File | Responsibility |
+The `Timeout` folder contains the runner and its participating types. Start with [RequestDeadline.cs](RequestDeadline.cs) and follow the linked token through ManualDeadlineClock and TimeoutExample.
+
+| File | Role and responsibility |
 | --- | --- |
 | [TimeoutExample.cs](TimeoutExample.cs) | Runs on-time, late, and caller-cancelled quote requests. It observes the late service result. |
 | [RequestDeadline.cs](RequestDeadline.cs) | Owns the deadline and linked cancellation sources and classifies cancellation of the wait. |
-| [ManualDeadlineClock.cs](ManualDeadlineClock.cs) | Schedules one controlled, one-shot timer and advances only when asked. |
+| [ManualDeadlineClock.cs](ManualDeadlineClock.cs) | Tracks one active deadline and advances only when asked. An inactive timer can be armed when the slot is free. |
 
 ## Step-by-Step Execution
 
@@ -104,7 +118,7 @@ Cooperative service cancelled: True
 
 ## Unit Tests Explained
 
-The tests place the response just before expiry, expire a pending wait without finishing the original task, cancel from the caller, and verify that independent service faults and cancellation keep their identity. They also check timer disposal and reject nonpositive limits. [TimeoutTests.cs](../../../../../tests/DesignPatterns.Tests/Resilience/TimeoutTests.cs)
+The tests place the response just before expiry, expire a pending wait without finishing the original task, cancel from the caller, and verify that independent service faults and cancellation keep their identity. They also check timer disposal, rearming, rejection of overlapping active deadlines, and nonpositive limits. A negative delay other than the infinite sentinel leaves the existing schedule intact. [TimeoutTests.cs](../../../../../tests/DesignPatterns.Tests/Resilience/TimeoutTests.cs)
 
 ## Advantages and Disadvantages
 
@@ -125,6 +139,14 @@ Use the existing coordinated deadline when the caller or transport already enfor
 
 This simulation moves a one-shot clock from one call site and creates the quote tasks in memory. A real request can use `TimeProvider.System` and pass the linked token to network I/O. If the operation ignores cancellation, the deadline only ends the wait, so its owner still needs a way to observe completion or failure. A cancelled wait can leave the outcome of a remote write uncertain.
 
+## Real-World Use Cases
+
+Shipping quotations, remote search requests, and cancellable background work with an end-to-end response budget.
+
+## Common Beginner Mistakes
+
+Assuming an expired wait stopped its original task can lose a late failure or leave an external write unresolved. Keep an owner for the original task and propagate cooperative cancellation.
+
 ## Practical Exercise
 
 Advance the manual clock to the deadline, complete the quote, and then call `WaitAsync`. Repeat with a quote completed one tick before the deadline and start the wait one tick after it. Compare both outcomes with starting the wait while the completed quote is still within the deadline.
@@ -133,4 +155,14 @@ Advance the manual clock to the deadline, complete the quote, and then call `Wai
 
 [Retry](../Retry/README.md) decides whether another attempt is appropriate. [Bulkhead](../Bulkhead/README.md) limits how many requests use one group's capacity. Compare [Retry and Timeout](../../../../../docs/PATTERN_COMPARISON.md#retry-vs-timeout).
 
-[Back to Resilience](../README.md) · [Pattern index](../../../../../docs/PATTERN_INDEX.md) · [Learning guide](../../../../../docs/LEARNING_GUIDE.md)
+## Summary
+
+Use one deadline for the request, preserve caller cancellation and account for work that finishes after the wait ends.
+
+## Navigation
+
+[Repository home](../../../../../README.md) · [Pattern index](../../../../../docs/PATTERN_INDEX.md) · [Back to Resilience](../README.md) · [Modern lesson order](../../../../../docs/LEARNING_GUIDE.md#modern-lesson-order) · [Related patterns](#related-patterns)
+
+| Previous pattern | Next pattern |
+| --- | --- |
+| [Publisher-Subscriber](../../Integration/PublisherSubscriber/README.md) | [Bulkhead](../Bulkhead/README.md) |

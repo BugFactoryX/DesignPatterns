@@ -22,9 +22,26 @@ Contain overload by giving each group of work its own capacity limit.
 
 Checkout makes inventory and billing calls. If both use one shared concurrency limit, several slow inventory requests can prevent even a healthy billing service from receiving work.
 
+## Real-World Analogy
+
+Watertight compartments in a ship contain damage in one compartment so the other compartments retain their function.
+
 ## Without the Pattern
 
 Run everything concurrently or put every request behind one shared semaphore. The semaphore limits total concurrency, so whichever dependency consumes all its slots decides which other requests can proceed.
+
+```csharp
+using var sharedCapacity = new SemaphoreSlim(1);
+await sharedCapacity.WaitAsync(callerToken);
+try
+{
+    await request(callerToken);
+}
+finally
+{
+    sharedCapacity.Release();
+}
+```
 
 ## With the Pattern
 
@@ -51,6 +68,8 @@ writeLine($"Billing admitted: {billed}. Inventory completed: {inventoryCompleted
 
 While `active` occupies the inventory lane, `billed` can be true. In the runnable example, a second inventory request is also attempted and rejected while the first holds the slot.
 
+[Full runnable example](BulkheadExample.cs)
+
 ## UML Class Diagram
 
 ```mermaid
@@ -62,7 +81,9 @@ classDiagram
 
 ## File-by-File Explanation
 
-| File | Responsibility |
+The `Bulkhead` folder contains the runner and its participating types. Start with [ServiceBulkhead.cs](ServiceBulkhead.cs) and follow admission and release before tracing the two lanes in BulkheadExample.
+
+| File | Role and responsibility |
 | --- | --- |
 | [BulkheadExample.cs](BulkheadExample.cs) | Holds the inventory slot, runs billing, then releases and reuses the inventory slot. |
 | [ServiceBulkhead.cs](ServiceBulkhead.cs) | Owns a lane's semaphore and returns whether an operation was admitted. |
@@ -112,6 +133,14 @@ Use a single limit when callers have the same priority and share one homogeneous
 
 The example isolates in-flight operation counts within one process. Production isolation may need independent connection or worker pools and measurement of admission rejections. An owner disposes each semaphore after its admitted calls finish. Shared upstream resources can still limit several groups at once. [Azure Architecture Center bulkhead pattern](https://learn.microsoft.com/en-us/azure/architecture/patterns/bulkhead)
 
+## Real-World Use Cases
+
+Isolated connection pools for different services, worker quotas for tenants, and separate execution limits for critical and optional workloads.
+
+## Common Beginner Mistakes
+
+Releasing a slot immediately after starting an asynchronous task frees capacity while the work still runs. Hold the slot until the admitted operation completes.
+
 ## Practical Exercise
 
 Raise inventory capacity to two and keep the first two requests pending. Verify that a third inventory request is rejected while a billing request still completes.
@@ -120,4 +149,14 @@ Raise inventory capacity to two and keep the first two requests pending. Verify 
 
 [Circuit Breaker](../CircuitBreaker/README.md) reacts to a history of failures. [Timeout](../Timeout/README.md) bounds one response wait. Compare [Bulkhead and Circuit Breaker](../../../../../docs/PATTERN_COMPARISON.md#bulkhead-vs-circuit-breaker).
 
-[Back to Resilience](../README.md) · [Pattern index](../../../../../docs/PATTERN_INDEX.md) · [Learning guide](../../../../../docs/LEARNING_GUIDE.md)
+## Summary
+
+Give independently limited groups separate capacity and release each admitted slot when its operation finishes.
+
+## Navigation
+
+[Repository home](../../../../../README.md) · [Pattern index](../../../../../docs/PATTERN_INDEX.md) · [Back to Resilience](../README.md) · [Modern lesson order](../../../../../docs/LEARNING_GUIDE.md#modern-lesson-order) · [Related patterns](#related-patterns)
+
+| Previous pattern | Next pattern |
+| --- | --- |
+| [Timeout](../Timeout/README.md) | [Transactional Outbox](../../Integration/TransactionalOutbox/README.md) |

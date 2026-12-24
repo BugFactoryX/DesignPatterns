@@ -1,4 +1,4 @@
-namespace DesignPatterns.Tests.Common;
+namespace DesignPatterns.Tests.Presentation;
 
 public sealed class ConsoleApplicationTests
 {
@@ -291,6 +291,49 @@ public sealed class ConsoleApplicationTests
 
         Assert.Equal("examples", exception.ParamName);
         Assert.Equal(0, invalid.Runs);
+    }
+
+    [Theory]
+    [InlineData("..")]
+    [InlineData("../..")]
+    [InlineData(@"..\..")]
+    [InlineData("../Creational")]
+    [InlineData(@"..\Creational")]
+    [InlineData("...")]
+    [InlineData("-")]
+    [InlineData("CON")]
+    [InlineData("aux.txt")]
+    [InlineData("COM1")]
+    [InlineData("LPT2")]
+    [InlineData("Bad|Name")]
+    [InlineData("Bad:Name")]
+    [InlineData("Bad?Name")]
+    public async Task DocumentationRejectsNamesThatDoNotIdentifyOnePatternFolderAsync(string name)
+    {
+        using var output = new StringWriter();
+        var example = new DemoExample(name, PatternCategory.Creational);
+        var renderer = new PatternRenderer(CreateConsole(output));
+
+        await renderer.ShowDocumentationAsync(example, CancellationToken.None);
+
+        Assert.Contains($"Could not read the documentation for {name}.", output.ToString());
+        Assert.DoesNotContain("Scroll up to read the guide.", output.ToString());
+    }
+
+    [Fact]
+    public async Task InvalidGuideNameStillHonorsCallerCancellationAsync()
+    {
+        using var caller = new CancellationTokenSource();
+        using var output = new StringWriter();
+        var renderer = new PatternRenderer(CreateConsole(output));
+        var example = new DemoExample("..", PatternCategory.Creational);
+        await caller.CancelAsync();
+
+        var cancellation = await Assert.ThrowsAnyAsync<OperationCanceledException>(
+            () => renderer.ShowDocumentationAsync(example, caller.Token));
+
+        Assert.Equal(caller.Token, cancellation.CancellationToken);
+        Assert.Empty(output.ToString());
     }
 
     [Theory]
