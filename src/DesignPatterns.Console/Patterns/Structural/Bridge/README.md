@@ -66,8 +66,8 @@ classDiagram
     }
     class IDevice {
         <<interface>>
-    +int MinimumVolume$
-    +int MaximumVolume$
+        +int MinimumVolume$
+        +int MaximumVolume$
         +TurnOn()
         +TurnOff()
         +SetVolume(int volume)
@@ -82,7 +82,7 @@ classDiagram
 
 - [`RemoteControl`](RemoteControl.cs) defines the basic control abstraction.
 - [`AdvancedRemoteControl`](AdvancedRemoteControl.cs) adds mute without knowing the device type.
-- [`IDevice`](IDevice.cs) defines the configurable implementation side and its shared volume bounds.
+- [`IDevice`](IDevice.cs) defines the implementation contract. Its internal `ClampVolume` operation applies the same bounds to both devices.
 
 The runnable example connects the roles for this scenario. The file table covers every participating source file.
 
@@ -103,7 +103,7 @@ Bridge/
 
 | File | Pattern role | Responsibility | Why it exists |
 | --- | --- | --- | --- |
-| [`IDevice.cs`](IDevice.cs) | Implementation contract | Exposes power and volume operations and their shared bounds. | Connects either remote to a supported device. |
+| [`IDevice.cs`](IDevice.cs) | Implementation contract | Exposes power and volume operations and owns the shared volume limits. | Connects either remote to a supported device. |
 | [`Television.cs`](Television.cs) | Concrete implementation | Tracks television power and clamps its volume. | Supplies one device that works with the same control contract. |
 | [`Radio.cs`](Radio.cs) | Concrete implementation | Tracks radio power and starts with its own default volume. | Shows that devices can have distinct behavior within the same contract. |
 | [`RemoteControl.cs`](RemoteControl.cs) | Abstraction | Uses the stored `IDevice` for power and volume controls. | Keeps control operations independent of the chosen device. |
@@ -133,6 +133,8 @@ Radio powered on: True, volume: 0
 ```
 
 ## Unit Tests Explained
+
+The boundary tests set both devices below the minimum and above the maximum and check the resulting volume.
 
 [Open BridgeTests.cs](../../../../../tests/DesignPatterns.Tests/Structural/BridgeTests.cs) to see what the example guarantees.
 

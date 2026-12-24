@@ -26,4 +26,23 @@ public sealed class StrategyTests
 
         Assert.Throws<ArgumentOutOfRangeException>(() => context.Pay(0m));
     }
+
+    [Fact]
+    public void ContextRequiresAnInitialStrategy()
+    {
+        var exception = Assert.Throws<ArgumentNullException>(() => new PaymentContext(null!));
+
+        Assert.Equal("strategy", exception.ParamName);
+    }
+
+    [Fact]
+    public void RejectedStrategyReplacementPreservesTheCurrentPaymentPolicy()
+    {
+        var context = new PaymentContext(new CreditCardPayment());
+
+        var exception = Assert.Throws<ArgumentNullException>(() => context.SetStrategy(null!));
+
+        Assert.Equal("strategy", exception.ParamName);
+        Assert.Equal(new PaymentReceipt("Credit Card", 100m, 2.00m), context.Pay(100m));
+    }
 }

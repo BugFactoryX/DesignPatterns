@@ -32,4 +32,19 @@ public sealed class BridgeTests
 
         Assert.All(devices, device => Assert.Equal(0, device.Volume));
     }
+
+    [Theory]
+    [InlineData(-1, IDevice.MinimumVolume)]
+    [InlineData(101, IDevice.MaximumVolume)]
+    public void BothDevicesEnforceTheSharedVolumeBounds(int requested, int expected)
+    {
+        IDevice[] devices = [new Television(), new Radio()];
+
+        foreach (var device in devices)
+        {
+            device.SetVolume(requested);
+        }
+
+        Assert.All(devices, device => Assert.Equal(expected, device.Volume));
+    }
 }

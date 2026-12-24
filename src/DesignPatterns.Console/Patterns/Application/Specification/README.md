@@ -30,15 +30,22 @@ A shipping clerk checks numbered criteria on a checklist. Two desks can share th
 
 Use a single inline predicate for one report. Repeating the same payment and region checks in other queries means each copy must be kept in sync.
 
+```csharp
+var eligible = orders.Where(order => order.IsPaid &&
+    string.Equals(order.Region, "Central", StringComparison.OrdinalIgnoreCase));
+```
+
 ## With the Pattern
 
-ShippingSpecification wraps a typed condition for a ShippingOrder. Paid and ForRegion can be used alone or combined. And requires both conditions to pass. Or accepts either one. The example reuses Paid and ForRegion to produce a third list.
+ShippingSpecification wraps a typed condition for a ShippingOrder. Paid and ForRegion can be used alone or combined. And requires both conditions to pass. Or accepts either one. The example reuses Paid and ForRegion to produce a third list. Construction requires a predicate and a region rule requires a region value. Composition validates both conditions before returning a reusable rule. Evaluation rejects a missing order before invoking the predicate.
 
 ```csharp
 var paid = ShippingSpecification.Paid;
 var central = ShippingSpecification.ForRegion("Central");
 var eligible = paid.And(central);
 ```
+
+[Full runnable example](SpecificationExample.cs)
 
 ## UML Class Diagram
 
@@ -51,7 +58,9 @@ classDiagram
 
 ## File-by-File Explanation
 
-| File | Responsibility |
+The `Specification` folder contains the runner and its participating types. Start with [ShippingSpecification.cs](ShippingSpecification.cs) and follow the conditions through the example's three queries.
+
+| File | Role and responsibility |
 | --- | --- |
 | [SpecificationExample.cs](SpecificationExample.cs) | Prints the paid set, the regional set, and their intersection. |
 | [ShippingSpecification.cs](ShippingSpecification.cs) | Defines the reusable rules and the And and Or operations. |
@@ -59,7 +68,9 @@ classDiagram
 
 ## Step-by-Step Execution
 
-Start with [SpecificationExample.cs](SpecificationExample.cs). Apply Paid and ForRegion to all three orders separately. Combine them with And and check why only order 101 is in both sets.
+1. Apply Paid and ForRegion to all three orders separately.
+2. Combine the two conditions with And.
+3. Compare the three lists and check why only order 101 is in both sets.
 
 ```bash
 dotnet run --project src/DesignPatterns.Console -c Release --no-build -- --run Specification
@@ -76,7 +87,11 @@ Paid central orders: 101
 
 ## Unit Tests Explained
 
-The theory checks And and Or across the four truth combinations with case-insensitive region matching. A second test verifies the exact order selected from the set. [SpecificationTests.cs](../../../../../tests/DesignPatterns.Tests/Application/SpecificationTests.cs)
+The theory checks And and Or across the four truth combinations with case-insensitive region matching. Other cases verify the exact order selected from the set and rejection of missing predicates, regions, and composition operands before evaluation. A missing order leaves the predicate uncalled. [SpecificationTests.cs](../../../../../tests/DesignPatterns.Tests/Application/SpecificationTests.cs)
+
+## Advantages and Disadvantages
+
+Named conditions can be tested once and combined to answer several queries. Each composition adds an object and delegate call, and a database-backed query would need expressions its provider can translate.
 
 ## When to Use
 
@@ -86,6 +101,14 @@ Compose specifications when the same business condition is used in several polic
 
 Keep an inline predicate when the check is short and belongs to one query.
 
+## Real-World Use Cases
+
+Order eligibility, promotion rules, and reusable filters for reporting or local workflows.
+
+## Common Beginner Mistakes
+
+Combining a missing condition can fail at evaluation time depending on short-circuiting. Construct and combine only valid specifications.
+
 ## Practical Exercise
 
 Use Or for the paid and central rules, then predict why each resulting order appears.
@@ -94,4 +117,14 @@ Use Or for the paid and central rules, then predict why each resulting order app
 
 [Strategy](../../Behavioral/Strategy/README.md) varies a whole algorithm. Specification answers whether a candidate satisfies a condition.
 
-[Back to Application & Data](../README.md) · [Pattern index](../../../../../docs/PATTERN_INDEX.md) · [Learning guide](../../../../../docs/LEARNING_GUIDE.md)
+## Summary
+
+Reuse the individual business conditions so callers can combine them without duplicating their definitions.
+
+## Navigation
+
+[Repository home](../../../../../README.md) · [Pattern index](../../../../../docs/PATTERN_INDEX.md) · [Back to Application & Data](../README.md) · [Modern lesson order](../../../../../docs/LEARNING_GUIDE.md#modern-lesson-order) · [Related patterns](#related-patterns)
+
+| Previous pattern | Next pattern |
+| --- | --- |
+| [Unit of Work](../UnitOfWork/README.md) | [CQRS](../CQRS/README.md) |

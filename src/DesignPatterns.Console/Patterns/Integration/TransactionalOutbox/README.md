@@ -22,9 +22,18 @@ Store a business change and its outgoing message in one local transaction so a r
 
 After checkout saves an order, the warehouse needs its event. If the service stops after saving the order but before sending the event, the warehouse never learns about the order.
 
+## Real-World Analogy
+
+An office records an order and its dispatch instruction in the same ledger. A courier can collect recorded instructions later even if the courier was absent when the order was accepted.
+
 ## Without the Pattern
 
 Save the order and then call the broker from the same request. The two calls can succeed or fail independently. Sending first can give the warehouse an event for an order that fails to save.
+
+```csharp
+saveOrder(order);
+publish(orderPlaced);
+```
 
 ## With the Pattern
 
@@ -38,6 +47,8 @@ store.SaveOrder(new OutboxOrder(101, "Budapest"), messageId: 9001);
 var relay = new OutboxRelay(store, message => writeLine($"Published {message.MessageId}"));
 relay.PublishPending();
 ```
+
+[Full runnable example](TransactionalOutboxExample.cs)
 
 ## UML Class Diagram
 
@@ -73,7 +84,9 @@ sequenceDiagram
 
 ## File-by-File Explanation
 
-| File | Responsibility |
+The `TransactionalOutbox` folder contains the runner and its participating types. Start with [OrderOutboxStore.cs](OrderOutboxStore.cs) and trace the shared snapshot before following the relay's publication marker.
+
+| File | Role and responsibility |
 | --- | --- |
 | [TransactionalOutboxExample.cs](TransactionalOutboxExample.cs) | Demonstrates order save failure, a publisher failure, and a failed marker commit after publication. |
 | [OutboxOrder.cs](OutboxOrder.cs) | Holds the order number and delivery destination. |
@@ -129,6 +142,14 @@ Keep related changes in one local transaction if one database owns both results 
 
 This single-threaded snapshot illustrates atomic visibility inside one process. Process exit loses both orders and events. A production outbox requires durable transactional storage and a relay that can recover after a restart. Multiple relay workers also need rules for claiming and ordering work. The marker gap permits delivery of the same ID more than once, so consumers need idempotent handling. [Transactional Outbox pattern](https://microservices.io/patterns/data/transactional-outbox.html)
 
+## Real-World Use Cases
+
+Order-created notifications, shipping events from committed orders, and reliable handoff of changes to independently owned services.
+
+## Common Beginner Mistakes
+
+Marking a message published before the publisher acknowledges it can lose delivery. Save the marker after acknowledgment and keep the message ID stable for retries.
+
 ## Practical Exercise
 
 Save a second order before running the relay. Let the first event publish and mark successfully, then fail publication of the second. Predict which message IDs the next relay run will see.
@@ -137,4 +158,14 @@ Save a second order before running the relay. Let the first event publish and ma
 
 [Transactional Inbox](../TransactionalInbox/README.md) handles repeated delivery on the consumer side. [Unit of Work](../../Application/UnitOfWork/README.md) groups changes in one local commit. Compare [Outbox and Inbox](../../../../../docs/PATTERN_COMPARISON.md#transactional-outbox-vs-transactional-inbox).
 
-[Back to Integration](../README.md) · [Pattern index](../../../../../docs/PATTERN_INDEX.md) · [Learning guide](../../../../../docs/LEARNING_GUIDE.md)
+## Summary
+
+Commit the outgoing event with its business change and retain its stable identity through publication retries.
+
+## Navigation
+
+[Repository home](../../../../../README.md) · [Pattern index](../../../../../docs/PATTERN_INDEX.md) · [Back to Integration](../README.md) · [Modern lesson order](../../../../../docs/LEARNING_GUIDE.md#modern-lesson-order) · [Related patterns](#related-patterns)
+
+| Previous pattern | Next pattern |
+| --- | --- |
+| [Bulkhead](../../Resilience/Bulkhead/README.md) | [Transactional Inbox](../TransactionalInbox/README.md) |

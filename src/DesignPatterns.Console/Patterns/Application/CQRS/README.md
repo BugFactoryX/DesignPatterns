@@ -30,6 +30,12 @@ A ticket office records a departure with operational details. A public board sho
 
 One shipment service can accept raw storage records and return them to callers. When the input and the tracking view change for different reasons, the same contract has to satisfy both.
 
+```csharp
+var shipments = new List<RecordShipment>();
+shipments.Add(new RecordShipment(101, "Budapest", 2));
+var tracking = shipments.Find(shipment => shipment.OrderNumber == 101);
+```
+
 ## With the Pattern
 
 ShipmentCommands validates a RecordShipment and writes to ShipmentStore. ShipmentQueries reads from the same store and maps the data to ShipmentSummary. This example uses one in-memory store with immediate visibility. Event sourcing and separate databases are independent architecture decisions.
@@ -40,6 +46,8 @@ var commands = new ShipmentCommands(store);
 var recorded = commands.Record(new RecordShipment(101, "Budapest", 2));
 var summary = new ShipmentQueries(store).Find(101);
 ```
+
+[Full runnable example](CQRSExample.cs)
 
 ## UML Class Diagram
 
@@ -56,7 +64,9 @@ classDiagram
 
 ## File-by-File Explanation
 
-| File | Responsibility |
+The `CQRS` folder contains the runner and its participating types. Start with [ShipmentCommands.cs](ShipmentCommands.cs) and compare the write input with the projection returned by ShipmentQueries.
+
+| File | Role and responsibility |
 | --- | --- |
 | [CQRSExample.cs](CQRSExample.cs) | Queries before and after a command and prints the resulting read view. |
 | [ShipmentCommands.cs](ShipmentCommands.cs) | Validates the required shipping input and submits a write. |
@@ -67,7 +77,9 @@ classDiagram
 
 ## Step-by-Step Execution
 
-Start with [CQRSExample.cs](CQRSExample.cs). Query order 101 before a shipment exists. Record the shipment with two packages. Query again to see the order number and destination, with the package count outside the read model.
+1. Query order 101 before any shipment exists.
+2. Record the shipment to Budapest with two packages.
+3. Query order 101 again. The read view shows the order number and destination and omits the package count.
 
 ```bash
 dotnet run --project src/DesignPatterns.Console -c Release --no-build -- --run CQRS
@@ -86,6 +98,10 @@ Read view: order 101, destination Budapest
 
 The command changes what the query can see. Repeated reads preserve that result. A duplicate or invalid command leaves the existing state intact. [CQRSTests.cs](../../../../../tests/DesignPatterns.Tests/Application/CQRSTests.cs)
 
+## Advantages and Disadvantages
+
+A command can evolve its validation and a query can evolve its projection independently. Separate contracts add development work and a separate read store would introduce synchronization concerns.
+
 ## When to Use
 
 Split read and write responsibilities when their shapes or rules change independently.
@@ -93,6 +109,14 @@ Split read and write responsibilities when their shapes or rules change independ
 ## When Not to Use
 
 Keep a short create-and-read workflow together while both operations genuinely use the same contract.
+
+## Real-World Use Cases
+
+Shipment tracking, a customer order history, and dashboards whose read models differ from operational inputs.
+
+## Common Beginner Mistakes
+
+Returning the write record from a read API couples readers to fields they never need. Project the intended view at the query boundary.
 
 ## Practical Exercise
 
@@ -102,4 +126,14 @@ Add a second query that returns package counts for warehouse staff. Leave the ex
 
 [Repository](../Repository/README.md) decouples a feature from storage. [Command](../../Behavioral/Command/README.md) represents an action as an object.
 
-[Back to Application & Data](../README.md) · [Pattern index](../../../../../docs/PATTERN_INDEX.md) · [Learning guide](../../../../../docs/LEARNING_GUIDE.md)
+## Summary
+
+Give each command and query its own purpose and introduce extra storage only when the actual workload requires it.
+
+## Navigation
+
+[Repository home](../../../../../README.md) · [Pattern index](../../../../../docs/PATTERN_INDEX.md) · [Back to Application & Data](../README.md) · [Modern lesson order](../../../../../docs/LEARNING_GUIDE.md#modern-lesson-order) · [Related patterns](#related-patterns)
+
+| Previous pattern | Next pattern |
+| --- | --- |
+| [Specification](../Specification/README.md) | [Cache-Aside](../CacheAside/README.md) |

@@ -1,4 +1,4 @@
-namespace DesignPatterns.Tests.Common;
+namespace DesignPatterns.Tests.Presentation;
 
 public sealed class InteractiveMenuTests
 {

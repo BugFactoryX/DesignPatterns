@@ -53,6 +53,11 @@ public sealed class PatternRegistry
         var catalog = new List<IPatternExample>();
         foreach (var example in examples)
         {
+            if (example is null)
+            {
+                throw new ArgumentException("Pattern entries cannot be null.", nameof(examples));
+            }
+
             var name = example.Name;
             ArgumentNullException.ThrowIfNull(name);
             if (name.Length == 0 || name != name.Trim())

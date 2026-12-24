@@ -30,9 +30,14 @@ Subscribe to one news topic and you receive its stories. The author publishes to
 
 Have the shipping desk call the warehouse and customer updater directly. Each new destination then requires another change to shipping.
 
+```csharp
+warehouse.Receive(dispatchMessage);
+customerUpdater.Receive(dispatchMessage);
+```
+
 ## With the Pattern
 
-ShippingDesk publishes a TopicMessage to TopicBroker using a MessageTopic. Subscribers register their callbacks with the broker. The broker takes a snapshot of the matching subscriptions and invokes them in order. This example uses synchronous in-memory delivery. Durability, acknowledgment, and failure recovery are responsibilities of a production broker.
+ShippingDesk publishes a TopicMessage to TopicBroker using a MessageTopic. Subscribers register their callbacks with the broker. The broker rejects undefined topics on subscription and publication. It takes a snapshot of the matching subscriptions and invokes them in order. This example uses synchronous, single-threaded in-memory delivery. A callback failure propagates to the publisher and ends that publication. Durability, acknowledgment, and failure recovery are responsibilities of a production broker.
 
 ```csharp
 var broker = new TopicBroker();
@@ -40,6 +45,8 @@ broker.Subscribe(MessageTopic.Shipment, message => writeLine(message.Text));
 var desk = new ShippingDesk(broker);
 desk.Dispatch(101);
 ```
+
+[Full runnable example](PublisherSubscriberExample.cs)
 
 ## UML Class Diagram
 
@@ -54,7 +61,9 @@ classDiagram
 
 ## File-by-File Explanation
 
-| File | Responsibility |
+The `PublisherSubscriber` folder contains the runner and its participating types. Start with [TopicBroker.cs](TopicBroker.cs) and trace the subscription snapshot and the shipping desk's publish call.
+
+| File | Role and responsibility |
 | --- | --- |
 | [PublisherSubscriberExample.cs](PublisherSubscriberExample.cs) | Registers two shipping listeners and one inventory listener, then publishes on both topics. |
 | [ShippingDesk.cs](ShippingDesk.cs) | Owns the dispatch operation and publishes its event without receiver references. |
@@ -64,7 +73,9 @@ classDiagram
 
 ## Step-by-Step Execution
 
-Start with [PublisherSubscriberExample.cs](PublisherSubscriberExample.cs). Subscribe the warehouse and customer update to Shipment. Subscribe the dashboard to Inventory. Dispatch order 101, then publish an inventory update. Watch which listeners see each message.
+1. Subscribe the warehouse and customer update to Shipment and the dashboard to Inventory.
+2. Dispatch order 101 and observe both shipment listeners.
+3. Publish an inventory update. Only the dashboard receives it.
 
 ```bash
 dotnet run --project src/DesignPatterns.Console -c Release --no-build -- --run Publisher-Subscriber
@@ -81,7 +92,11 @@ Inventory dashboard: Stock for BOOK changed to 12 units.
 
 ## Unit Tests Explained
 
-Tests verify topic isolation, fan-out, duplicate subscription protection, removal, and the delivery snapshot when a callback adds a subscription. [PublisherSubscriberTests.cs](../../../../../tests/DesignPatterns.Tests/Integration/PublisherSubscriberTests.cs)
+Tests verify topic isolation, fan-out, duplicate subscription protection, removal, and the delivery snapshot when a callback adds a subscription. They also check rejection of undefined topics at the broker boundary and original callback failure propagation followed by a successful publication. [PublisherSubscriberTests.cs](../../../../../tests/DesignPatterns.Tests/Integration/PublisherSubscriberTests.cs)
+
+## Advantages and Disadvantages
+
+Producers publish through one topic contract while recipients can join or leave. Delivery policy, slow receivers and failure handling become broker responsibilities.
 
 ## When to Use
 
@@ -91,6 +106,14 @@ Use a broker when several independent consumers may react to events and join or 
 
 Call the collaborator directly when an operation requires its immediate result and both responsibilities naturally belong together.
 
+## Real-World Use Cases
+
+Shipment status notifications, inventory change events, and applications that route messages to independent feature consumers.
+
+## Common Beginner Mistakes
+
+Treating an in-memory callback as durable delivery can lose events when a receiver or process fails. A real broker needs an explicit delivery and acknowledgment policy.
+
 ## Practical Exercise
 
 Add an audit subscriber to the shipment topic. Verify that ShippingDesk requires no change and that the inventory listener still receives only inventory updates.
@@ -99,4 +122,14 @@ Add an audit subscriber to the shipment topic. Verify that ShippingDesk requires
 
 In [Observer](../../Behavioral/Observer/README.md), receivers subscribe to a subject object. Here the broker owns the topics and subscriptions.
 
-[Back to Integration](../README.md) · [Pattern index](../../../../../docs/PATTERN_INDEX.md) · [Learning guide](../../../../../docs/LEARNING_GUIDE.md)
+## Summary
+
+Keep topic selection with the publisher and recipient selection with the broker.
+
+## Navigation
+
+[Repository home](../../../../../README.md) · [Pattern index](../../../../../docs/PATTERN_INDEX.md) · [Back to Integration](../README.md) · [Modern lesson order](../../../../../docs/LEARNING_GUIDE.md#modern-lesson-order) · [Related patterns](#related-patterns)
+
+| Previous pattern | Next pattern |
+| --- | --- |
+| [Circuit Breaker](../../Resilience/CircuitBreaker/README.md) | [Timeout](../../Resilience/Timeout/README.md) |

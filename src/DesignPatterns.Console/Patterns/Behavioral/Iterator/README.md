@@ -34,7 +34,7 @@ Loop over an exposed array with an index.
 var tracks = new[] { "Intro", "Main Theme", "Finale" };
 for (var index = 0; index < tracks.Length; index++)
 {
-    Console.WriteLine(tracks[index]);
+    writeLine(tracks[index]);
 }
 ```
 
@@ -51,7 +51,7 @@ var playlist = new Playlist(["Intro", "Main Theme", "Finale"]);
 using var cursor = playlist.GetEnumerator();
 if (cursor.MoveNext())
 {
-    Console.WriteLine(cursor.Current);
+    writeLine(cursor.Current);
 }
 ```
 

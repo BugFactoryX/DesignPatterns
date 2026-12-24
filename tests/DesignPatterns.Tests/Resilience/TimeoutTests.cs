@@ -162,6 +162,84 @@ public sealed class TimeoutTests
         Assert.False(deadline.RequestToken.IsCancellationRequested);
     }
 
+    [Fact]
+    public void AnInactiveTimerCanBeCreatedWhileAnotherDeadlineIsActive()
+    {
+        var clock = new ManualDeadlineClock();
+        var callbacks = 0;
+        var unscheduled = global::System.Threading.Timeout.InfiniteTimeSpan;
+        using var active = clock.CreateTimer(_ => callbacks++, null, Limit, unscheduled);
+
+        using var inactive = clock.CreateTimer(_ => callbacks++, null, unscheduled, unscheduled);
+        Assert.Throws<InvalidOperationException>(() => inactive.Change(Limit, unscheduled));
+        clock.Advance(Limit);
+
+        Assert.Equal(1, callbacks);
+        Assert.False(clock.IsScheduled);
+        Assert.True(inactive.Change(Limit, unscheduled));
+        clock.Advance(Limit);
+        Assert.Equal(2, callbacks);
+    }
+
+    [Fact]
+    public void InvalidNegativeDelayLeavesAnExistingDeadlineIntact()
+    {
+        var clock = new ManualDeadlineClock();
+        var callbacks = 0;
+        var unscheduled = global::System.Threading.Timeout.InfiniteTimeSpan;
+        var negative = TimeSpan.FromTicks(-1);
+        using var active = clock.CreateTimer(_ => callbacks++, null, Limit, unscheduled);
+
+        var exception = Assert.Throws<ArgumentOutOfRangeException>(() => active.Change(negative, unscheduled));
+
+        Assert.Equal("dueTime", exception.ParamName);
+        clock.Advance(TimeSpan.Zero);
+        Assert.Equal(0, callbacks);
+        clock.Advance(Limit);
+        Assert.Equal(1, callbacks);
+        Assert.False(clock.IsScheduled);
+    }
+
+    [Fact]
+    public void APreviouslyUnscheduledTimerCanBeArmedAfterAnotherTimerIsDisposed()
+    {
+        var clock = new ManualDeadlineClock();
+        var earlierCallbacks = 0;
+        var unscheduled = global::System.Threading.Timeout.InfiniteTimeSpan;
+        using var earlier = clock.CreateTimer(_ => earlierCallbacks++, null, unscheduled, unscheduled);
+        using (clock.CreateTimer(_ => { }, null, Limit, unscheduled))
+        {
+            Assert.True(clock.IsScheduled);
+        }
+
+        Assert.True(earlier.Change(Limit, unscheduled));
+        Assert.True(clock.IsScheduled);
+        clock.Advance(Limit);
+
+        Assert.Equal(1, earlierCallbacks);
+        Assert.False(clock.IsScheduled);
+    }
+
+    [Fact]
+    public void RearmingAnInactiveTimerCannotDisplaceTheActiveDeadline()
+    {
+        var clock = new ManualDeadlineClock();
+        var inactiveCallbacks = 0;
+        var activeCallbacks = 0;
+        var unscheduled = global::System.Threading.Timeout.InfiniteTimeSpan;
+        using var inactive = clock.CreateTimer(_ => inactiveCallbacks++, null, unscheduled, unscheduled);
+        using var active = clock.CreateTimer(_ => activeCallbacks++, null, Limit, unscheduled);
+
+        Assert.Throws<InvalidOperationException>(() => inactive.Change(Limit, unscheduled));
+        inactive.Dispose();
+        Assert.True(clock.IsScheduled);
+        clock.Advance(Limit);
+
+        Assert.Equal(1, activeCallbacks);
+        Assert.Equal(0, inactiveCallbacks);
+        Assert.False(clock.IsScheduled);
+    }
+
     [Theory]
     [InlineData(0)]
     [InlineData(-1)]

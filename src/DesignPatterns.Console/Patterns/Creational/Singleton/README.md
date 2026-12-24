@@ -32,8 +32,8 @@ Explicitly pass the same immutable settings object.
 
 ```csharp
 var settings = new { Theme = "Dark", PageSize = 20 };
-Console.WriteLine($"Dashboard theme: {settings.Theme}");
-Console.WriteLine($"Rows per page: {settings.PageSize}");
+writeLine($"Dashboard theme: {settings.Theme}");
+writeLine($"Rows per page: {settings.PageSize}");
 ```
 
 ## Why the Previous Solution Becomes a Problem

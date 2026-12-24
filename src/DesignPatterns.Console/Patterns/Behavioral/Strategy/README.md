@@ -46,7 +46,7 @@ A switch can work for a checkout with one or two fee formulas. Adding or changin
 
 ## With the Pattern
 
-`PaymentContext` validates the amount and delegates to its current `IPaymentStrategy`. Calling `SetStrategy()` changes the next algorithm while the `Pay()` entry point remains the same.
+`PaymentContext` validates the amount and delegates to its current `IPaymentStrategy`. Calling `SetStrategy()` changes the next algorithm while the `Pay()` entry point remains the same. A strategy is required at construction and during replacement. A rejected replacement preserves the existing strategy.
 
 ```csharp
 var context = new PaymentContext(new CreditCardPayment());
@@ -174,6 +174,7 @@ Total charged (simulated): 101.00 EUR
 
 - `RuntimeSwitchingChangesThePaymentAlgorithm` checks that one context can switch policy and return different charges.
 - `ContextRejectsNonPositivePayments` checks that shared validation applies independently of the current strategy.
+- `ContextRequiresAnInitialStrategy` and `RejectedStrategyReplacementPreservesTheCurrentPaymentPolicy` verify the required strategy and preservation of the current algorithm after invalid input.
 
 ## When to Use
 

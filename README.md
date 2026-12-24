@@ -196,7 +196,7 @@ Read the [architecture guide](docs/ARCHITECTURE.md) for dependency boundaries an
 
 ## Testing
 
-The xUnit project tests pattern behavior, catalog lookups, CLI results, and menu navigation. CI runs the same solution and exercises the full console catalog.
+The xUnit project groups pattern behavior tests by their six categories. Dedicated [catalog fixtures](tests/DesignPatterns.Tests/Common/README.md) and [presentation fixtures](tests/DesignPatterns.Tests/Presentation/README.md) check registration, CLI results, packaged lessons, and menu navigation. CI runs the same solution and exercises the full console catalog.
 
 ```bash
 dotnet test DesignPatterns.slnx -c Release

@@ -7,6 +7,11 @@ public sealed class TopicBroker
     public void Subscribe(MessageTopic topic, Action<TopicMessage> receive)
     {
         ArgumentNullException.ThrowIfNull(receive);
+        if (!Enum.IsDefined(topic))
+        {
+            throw new ArgumentOutOfRangeException(nameof(topic));
+        }
+
         var subscription = new Subscription(topic, receive);
         if (!_subscriptions.Contains(subscription))
         {
@@ -20,6 +25,11 @@ public sealed class TopicBroker
     public void Publish(TopicMessage message)
     {
         ArgumentNullException.ThrowIfNull(message);
+        if (!Enum.IsDefined(message.Topic))
+        {
+            throw new ArgumentOutOfRangeException(nameof(message), "The message topic is undefined.");
+        }
+
         var recipients = _subscriptions.Where(subscription => subscription.Topic == message.Topic).ToArray();
         foreach (var recipient in recipients)
         {

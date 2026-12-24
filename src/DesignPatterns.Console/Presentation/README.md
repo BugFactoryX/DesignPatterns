@@ -2,6 +2,8 @@
 
 These files handle terminal input and output. Both the CLI and the interactive menus await pattern execution through the renderer. The same cancellation token reaches the prompt, guide read, or runner selected by the user.
 
+Guide lookup resolves a single portable pattern folder within the category. Names with path separators, invalid filename characters, trailing periods, or reserved Windows device names use the existing missing-documentation diagnostic on every platform.
+
 When an `OperationCanceledException` reaches the renderer and both its token and the caller's token have cancellation requested, the renderer gives the caller priority and propagates the caller's token. This covers linked tokens using the two observable signals. Independent cancellation with an active caller, explicit timeouts, and other exceptions use the example failure path with their original diagnostics. The [Timeout lesson](../Patterns/Resilience/Timeout/README.md) classifies deadline and caller cancellation inside the request before reporting an outcome.
 
 | File | Follow it to see |
@@ -13,4 +15,4 @@ When an `OperationCanceledException` reaches the renderer and both its token and
 
 Start with [one interactive run](../../../docs/GETTING_STARTED.md#interactive-mode). Trace its choices through the two menus. Then run the same pattern with `--run` and follow the CLI route into the same renderer.
 
-[Architecture](../../../docs/ARCHITECTURE.md#startup-and-execution) · [Menu and CLI tests](../../../tests/DesignPatterns.Tests/Common/README.md)
+[Architecture](../../../docs/ARCHITECTURE.md#startup-and-execution) · [Menu and CLI tests](../../../tests/DesignPatterns.Tests/Presentation/README.md)
