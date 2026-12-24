@@ -164,6 +164,7 @@ public sealed class InteractiveMenuTests
         {
             Ansi = AnsiSupport.No,
             Interactive = InteractionSupport.Yes,
+            Enrichment = new ProfileEnrichment { UseDefaultEnrichers = false },
             Out = new AnsiConsoleOutput(output)
         });
         var application = new ConsoleApplication(new PatternRegistry(), console);
@@ -180,6 +181,7 @@ public sealed class InteractiveMenuTests
         {
             Ansi = AnsiSupport.Yes,
             Interactive = InteractionSupport.Yes,
+            Enrichment = new ProfileEnrichment { UseDefaultEnrichers = false },
             Out = new AnsiConsoleOutput(output)
         });
         console.Profile.Width = 120;

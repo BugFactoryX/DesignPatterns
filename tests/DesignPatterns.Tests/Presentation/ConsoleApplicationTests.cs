@@ -384,6 +384,7 @@ public sealed class ConsoleApplicationTests
         {
             Ansi = AnsiSupport.No,
             Interactive = InteractionSupport.No,
+            Enrichment = new ProfileEnrichment { UseDefaultEnrichers = false },
             Out = new AnsiConsoleOutput(output)
         });
         console.Profile.Width = 120;
